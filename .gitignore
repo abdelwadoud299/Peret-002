@@ -1,0 +1,33 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# Python / Edge AI / ROS 2
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.onnx
+*.tflite
+*.pt
+build/
+install/
+log/
+
+# PlatformIO / ESP32 Firmware
+.pio/
+.clangd/
+
+# Node / React Frontend
+node_modules/
+dist/
+.env
+.env.local
+
+# SQLite / Runtime Logs
+*.db
+*.sqlite3
+*.log

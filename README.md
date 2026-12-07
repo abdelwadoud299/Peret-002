@@ -32,4 +32,5 @@ Peret-002/
 - **Mobility & Sensors:** 6× `JGA25-370` encoder gearmotors, 2× `BTS7960` drivers, 4× `VL53L0X` ToF (`XSHUT`), `MPU6050` IMU, USB webcam
 - **Safe Actuation:** 2-DOF Pan-Tilt (`SG90`/`MG90`) + Target LED/Buzzer
 - **IoT & Frontend:** Self-contained Pi Wi-Fi AP (`PERET-002-AP`) + `Mosquitto` **MQTT** (QoS 0/1/2, LWT, Retain) + `FastAPI`/`SQLite` + **React** Dashboard
-- **Workflow:** Completing 100% of Analysis, Planning, and Design (`docs/`) before implementation.
+- **Workflow:** Completing 100% of Analysis, Planning, and Design (`docs/`) before implementation, with every verified update committed and pushed to `origin/main`.
+- **Roadmap & Work Plan:** See [`docs/00_concept_and_bom/P002_Roadmap_and_Work_Plan.md`](./docs/00_concept_and_bom/P002_Roadmap_and_Work_Plan.md) for gates `G0`–`G5` and workstream checklists.

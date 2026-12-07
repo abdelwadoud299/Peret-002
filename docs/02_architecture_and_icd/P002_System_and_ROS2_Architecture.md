@@ -57,7 +57,7 @@ flowchart TB
 | Node | Subscribes | Publishes | Rate | Purpose |
 |---|---|---|---|---|
 | `esp32_bridge_node` | `/cmd_vel`, `/gimbal_cmd`, `/safety/reset_req`, `/system/estop` | `/odom`, `/imu/data`, `/range/fl,fr,rl,rr`, `/safety/state` | 20–50 Hz | Framed serial I/O; **dedicated high-priority heartbeat thread** so `YOLOv8n` CPU spikes never starve the 200 ms watchdog |
-| `vision_yolo_node` | USB Webcam (`/dev/video0`) | `/vision/detections`, `/vision/annotated_frame` (`CompressedImage`) | ≥ 5 Hz | `YOLOv8n` `320×320` **ONNX Runtime INT8**; FastAPI subscribes to `/vision/annotated_frame` for `/video_feed` |
+| `vision_yolo_node` | USB Webcam (`/dev/video0`) | `/vision/detections`, `/vision/annotated_frame` (`CompressedImage`) | ≥ 5 Hz | `YOLOv8n` `320×320` **ONNX Runtime INT8** (CNN feature extraction → localization for chlorosis/necrosis/weeds); FastAPI subscribes to `/vision/annotated_frame` for `/video_feed` |
 | `patrol_nav_node` | `/range/fl,fr`, `/odom`, `/fsm/state` | `/patrol/cmd_vel` | 20 Hz | Cruises at `0.20 m/s`; commands 180° turnaround when `fl`/`fr` `< 300 mm` |
 | `mission_fsm_node` | `/vision/detections`, `/patrol/cmd_vel`, `/teleop/cmd_vel`, `/safety/state`, `/fsm/mode_req`, `/safety/reset_req` | `/cmd_vel`, `/gimbal_cmd`, `/fsm/state`, `/interventions/event` | 20 Hz | **Single FSM authority**; enforces 5 s target cooldown after `TARGET_INTERVENE` |
 | `mqtt_iot_bridge_node` | `/odom`, `/imu/data`, `/range/*`, `/fsm/state`, `/interventions/event`, `/safety/state` | `/teleop/cmd_vel`, `/fsm/mode_req`, `/system/estop`, `/safety/reset_req` | Event / 10 Hz | Bridges ROS 2 ↔ Mosquitto; enforces **500 ms UI teleop timeout**; writes SQLite WAL |

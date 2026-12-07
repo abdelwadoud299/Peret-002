@@ -29,7 +29,7 @@ The **Pi `mission_fsm_node`** is the single FSM authority. The `ESP32` maintains
 
 ### 2.2 Edge AI & Perception (`FR-PER`)
 - **FR-PER-01:** `vision_yolo_node` runs `YOLOv8n` (`320×320` **ONNX Runtime INT8**) on USB webcam frames.
-- **FR-PER-02:** Model classifies 2–4 focused classes (`weed`, `healthy_leaf`, `diseased_leaf`) trained in `ai_data/` with target **`mAP@50 ≥ 0.75`** on validation/prop test images.
+- **FR-PER-02:** Model classifies 2–4 focused classes (`weed`, `healthy_leaf`, `diseased_leaf` — capturing phenotyping cues such as chlorosis, necrosis, and lesion morphology) trained with domain-shift augmentations per `ai_data/P002_AI_Dataset_and_Model_Plan.md`, targeting **`mAP@50 ≥ 0.75`**.
 - **FR-PER-03:** Publishes detections (`conf ≥ 0.55`), normalized offsets `(dx, dy)`, and annotated frames for `/video_feed`.
 
 ### 2.3 Safe Actuation (`FR-ACT`)

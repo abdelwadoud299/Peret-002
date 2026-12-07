@@ -1,7 +1,7 @@
 # PERET-002 (`P002`) — Use Cases, Risk Matrix & Allocation Alignment
 
-**Phase:** 1A — Analysis & Requirements  
-**Reference:** `01_Admin_Allocation_and_Guides/Allocation_of_Final_Project.pdf`
+**Phase:** 1A — Analysis & Requirements (Patched)  
+**Reference:** `01_Admin_Allocation_and_Guides/Allocation_of_Final_Project.pdf` (local workspace)
 
 ---
 
@@ -9,11 +9,11 @@
 
 | ID | Use Case | Trigger / Actor | Main Flow | Postcondition |
 |---|---|---|---|---|
-| **UC-01** | **Manual Teleop & Turnaround** | Operator (React UI) | Operator switches FSM to `MANUAL_TELEOP`, drives forward, and commands a 180° differential turn. Pi sends `/cmd_vel` → ESP32 PID drives L/R banks → odometry streams back over MQTT `QoS 0`. | Rover turns cleanly in place; UI shows live velocity & heading. |
-| **UC-02** | **Autonomous Patrol & Obstacle Turnaround** | Operator / Autonomous FSM | Operator selects `AUTO_PATROL`. Rover drives forward while monitoring 4× distance sensors. When front distance < threshold, ESP32 halts, executes a turnaround maneuver, and resumes patrol. | Rover navigates university floor without collisions. |
-| **UC-03** | **Live Target Detection & Safe Actuation** | USB Webcam + `YOLOv8n` | During `AUTO_PATROL` (or `MANUAL_TELEOP` assist), `YOLOv8n` detects a weed/diseased-leaf prop. FSM enters `TARGET_INTERVENE`, halts motors, aims pan-tilt servos, pulses Target LED/Buzzer, and logs event to SQLite + MQTT `QoS 1`. | Event appears in React Intervention Log; rover resumes safely. |
-| **UC-04** | **Offline Store-and-Forward Sync** | Campus Signal Loss / UI Reconnect | Laptop temporarily disconnects from `PERET-002-AP`. LWT marks client offline; Pi continues logging detections/telemetry to SQLite. On reconnect, React fetches missed records via FastAPI REST + retained MQTT shadow. | Zero data loss despite connection drops. |
-| **UC-05** | **Emergency Stop & Link-Loss Fault** | Hardware Button / UI E-Stop / Serial Drop | Hardware E-Stop cuts motor power, OR UI sends `QoS 2` E-Stop, OR Pi↔ESP32 serial stalls >200 ms. ESP32 enters `ESTOP_FAULT`, zeroes PWM, and reports fault state. | Rover halts immediately; requires explicit reset to `IDLE`. |
+| **UC-01** | **Manual Teleop & Turnaround** | Operator (React UI) | Operator sets `MANUAL_TELEOP`, drives forward, and commands 180° turn. If UI drops >500 ms, Pi zeroes `/cmd_vel`. | Clean turn; safe stop on link drop. |
+| **UC-02** | **Autonomous Patrol & Turnaround** | Pi `patrol_nav_node` | In `AUTO_PATROL`, rover cruises at `0.20 m/s`. When Pi sees `fl`/`fr` ToF `< 300 mm`, Pi commands a 180° turnaround. (`ESP32` keeps `< 200 mm` as hard-stop reflex.) | Obstacle avoided; patrol resumes. |
+| **UC-03** | **Live Target Detection & Cooldown** | `vision_yolo_node` | On detection (`conf ≥ 0.55`), `mission_fsm_node` enters `TARGET_INTERVENE`, halts, aims pan-tilt (`±5°`), pulses LED/Buzzer (`1.5 s`), logs to SQLite/MQTT `QoS 1`, sets **5 s cooldown**, and returns to previous mode. | Event logged; no repeat trigger. |
+| **UC-04** | **Offline Store-and-Forward Sync** | UI Disconnect / Reconnect | Laptop drops in dead hall; LWT sets `"offline"`. Pi logs interventions, telemetry, and faults to SQLite (WAL). On reconnect, React calls `/api/sync` with per-table cursors. | Zero data loss across all 3 tables. |
+| **UC-05** | **E-Stop, Watchdog & Fault Reset** | HW E-Stop / UI `QoS 2` / >200 ms Loss / Tilt >25° | `ESP32` cuts `BTS7960` `EN=0` and latches `ESTOP_FAULT`. Operator clears physical fault and sends `RESET_FAULT` (`QoS 2`) from React UI. | Safe halt; controlled recovery to `IDLE`. |
 
 ---
 
@@ -21,23 +21,20 @@
 
 | Risk | Likelihood | Impact | Mitigation in `P002` |
 |---|---|---|---|
-| **University halls block Wi-Fi/cellular** | High | High | Pi 4 hosts self-contained `PERET-002-AP` + local `Mosquitto` + SQLite Store-and-Forward. *(Sub-GHz RF link remains an optional Phase 2 add-on if 2.4 GHz is congested.)* |
-| **Teammate unavailability / solo bottleneck** | High | High | Strict modular interfaces (Serial ICD + MQTT topics + ROS 2 nodes) + software-first bench/sim testing so core system works independently. |
-| **Pi 4 (2GB) RAM exhaustion** | Medium | High | Run Ubuntu 22.04 Server **headless** (no desktop GUI), configure 2 GB swap, run `YOLOv8n` quantized (ONNX/TFLite INT8), and keep React UI on the operator laptop. |
-| **6WD skid-steer scrub stalls `JGA25-370` motors** | Medium | High | Rework mechanical chassis with compact wheelbase, narrow tread, and low-friction wheels; test turning torque early before final frame cut. |
-| **Servo stall causes Pi 4 brownout** | Medium | High | Isolate Pi 4 on a dedicated `5V 3A+` buck converter; power ESP32 + servos from a separate `5V` buck. |
-| **Tight out-of-pocket budget** | High | Medium | Reuse owned ESP32, encoder motors, and 18650 cells; replace 5W laser + spray tank with pan-tilt LED/buzzer; defer optional GPS. |
+| **University halls block Wi-Fi/cellular** | High | High | WPA2 `PERET-002-AP` + local `Mosquitto` + SQLite WAL Store-and-Forward. |
+| **Teammate unavailability** | High | High | Must/Should/Could cut list + modular Serial/MQTT/ROS 2 contracts. |
+| **`YOLOv8n` too slow or OOM on Pi 4 (2GB)** | High | High | Benchmark `320×320` ONNX INT8 in Week 1; headless Ubuntu + `zram`; dedicated heartbeat thread. |
+| **6WD skid-steer stalls `JGA25-370` motors** | Medium | High | Early turning-torque bench test + compact wheelbase/narrow tread. |
+| **Power / pinout electrical faults** | Medium | High | Main fuse before bucks; DC relay for E-Stop; data-only USB cable; 3.3V-safe encoder inputs. |
 
 ---
 
-## 3. Alignment with MTI Allocation Paper (`Allocation_of_Final_Project.pdf`)
+## 3. Honest Alignment with MTI Allocation Paper
 
-`P002` satisfies the official CS492 rubric while adapting physical constraints for a safe, budget-realistic indoor defense:
-
-| Allocation Requirement | `PERET-002` (`P002`) Implementation | Defense Justification |
+| Allocation Deliverable | `P002` Status | Defense Framing |
 |---|---|---|
-| **Edge AI Crop Disease & Weed Detection** | `YOLOv8n` INT8 (ONNX/TFLite) on Pi 4 + USB Webcam | Real-time on-device inference with zero cloud dependency. |
-| **ROS 2 Autonomous Navigation** | ROS 2 Humble (`/cmd_vel`, `/odom`, `/imu/data`, `/range/*`, FSM) | Industry-standard robotics middleware; obstacle turnaround & patrol. |
-| **Precision Laser Targeting + Safety Interlocks** | 2-DOF Pan-Tilt + Target LED/Buzzer + E-Stop + Tilt/Watchdog interlocks | Identical control loop & safety architecture without Class-4 laser hazards indoors. |
-| **GPS Geo-Tagging & Field Health Map** | Local/simulated coordinates + optional `NEO-6M` outdoors | Full data model & map UI demonstrated even when indoor GPS has no lock. |
-| **MQTT Telemetry + Web Dashboard** | Local `Mosquitto` (QoS, LWT, Retain) + FastAPI/SQLite + **React** UI | Directly showcases IoT resilience and supervisor-preferred React frontend. |
+| **Edge AI Disease & Weed Detection** | **In Scope (Should)** | `YOLOv8n` (`320×320` ONNX INT8) on potted plants/weed props (`mAP@50 ≥ 0.75`). |
+| **ROS 2 Base & Autonomous Patrol** | **In Scope (Must/Should)** | ROS 2 Humble base control, odometry, and reactive ToF obstacle turnaround (not full SLAM/Nav2). |
+| **Laser Targeting & Safety Interlocks** | **Adapted (Should)** | 2-DOF Pan-Tilt + Target LED/Buzzer + E-Stop + Tilt/Watchdog interlocks (safe indoor proxy). |
+| **GPS Geo-Tagging & Health Map** | **Deferred (`Could`)** | Optional `NEO-6M` + Health Map cut from MVP unless indoor schedule permits; intervention log covers reporting. |
+| **MQTT Telemetry + Web Dashboard** | **In Scope (Must)** | Authenticated `Mosquitto` (QoS 0/1/2, LWT, Retain) + `FastAPI`/SQLite + **React** UI. |

@@ -31,11 +31,11 @@
 | **Compute & Control** | Raspberry Pi 4 (2GB) *(placeholder SBC)* | 1 | High-level compute, vision, comms |
 | | ESP32 (38-pin `WROOM-32`) | 1 | **Owned** — real-time motor/encoder/servo/sensor control |
 | **Sensors** | MPU6050 IMU | 1 | Heading/yaw rate & tilt |
-| | Distance Sensors (`VL53L0X` / `VL53L1X` or `HC-SR04`) | 4 | Obstacle detection (`XSHUT` or `TCA9548A` if ToF) |
+| | `VL53L0X` ToF Distance Sensors | 4 | **Locked** — front/rear/side obstacle detection via `XSHUT` pins |
 | | USB Webcam | 1 | Vision input for Edge AI |
 | | NEO-6M GPS *(optional)* | 1 | Outdoor only; skip if demo stays indoors |
 | **Mobility & Chassis** | `JGA25-370` Gearmotors (100–200 RPM) | 6 | Encoders on at least 1 motor per side |
-| | Motor Drivers (`BTS7960` or `Cytron MD10C`) | 2 | 1 per side (left/right differential bank) |
+| | `BTS7960` Motor Drivers (43A H-Bridge) | 2 | **Locked** — 1 per side (left/right differential bank) |
 | | Wheels (matching motor shafts) | 6 | 6WD configuration |
 | | Lightweight 6WD Rocker-Bogie Chassis | 1 | Laser-cut or 3D-printed (reworked for `P002`) |
 | **Output / Payload** | Pan-Tilt Bracket + 2× `SG90`/`MG90` Servos (or LED/Buzzer) | 1 | Replaces 5W laser & spray tank |

@@ -10,12 +10,16 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
-*.onnx
-*.tflite
-*.pt
 build/
 install/
 log/
+
+# AI Datasets & Large Weights (track scripts/configs, ignore raw dumps)
+ai_data/datasets/
+*.pt
+*.onnx
+*.tflite
+*.zip
 
 # PlatformIO / ESP32 Firmware
 .pio/
@@ -26,6 +30,10 @@ node_modules/
 dist/
 .env
 .env.local
+
+# CAD Backups
+*.FCBak
+*.FCStd1
 
 # SQLite / Runtime Logs
 *.db

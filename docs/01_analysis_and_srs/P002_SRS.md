@@ -25,10 +25,10 @@
 ## 2. Functional Requirements
 
 ### 2.1 Mobility & Real-Time Control (`FR-MOB`)
-- **FR-MOB-01:** The `ESP32` shall drive 6× `JGA25-370` gearmotors grouped into Left and Right differential banks via 2× motor drivers (`BTS7960` or `Cytron MD10C`).
+- **FR-MOB-01:** The `ESP32` shall drive 6× `JGA25-370` gearmotors grouped into Left and Right differential banks via 2× `BTS7960` motor drivers.
 - **FR-MOB-02:** The `ESP32` shall run closed-loop PID velocity control using quadrature encoder feedback (at least 1 encoder per side) and publish wheel odometry (`v`, `ω`) to the Pi.
 - **FR-MOB-03:** The rover shall execute reliable **in-place differential turns** (including 180° turnaround) on smooth and semi-rough university hall floors.
-- **FR-MOB-04:** The `ESP32` shall read 4× distance sensors (`HC-SR04` or `VL53L0X`) and `MPU6050` IMU data at deterministic intervals (≥ 20 Hz) and enforce an immediate local stop if an obstacle is within the safety threshold.
+- **FR-MOB-04:** The `ESP32` shall read 4× `VL53L0X` ToF distance sensors (addressed via `XSHUT` pins) and `MPU6050` IMU data at deterministic intervals (≥ 20 Hz) and enforce an immediate local stop if an obstacle is within the safety threshold.
 
 ### 2.2 Edge AI & Perception (`FR-PER`)
 - **FR-PER-01:** A ROS 2 Humble node on the Raspberry Pi 4 shall capture frames from the USB webcam and run quantized `YOLOv8n` inference (ONNX Runtime / TFLite INT8) entirely on-device.

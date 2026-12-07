@@ -1,0 +1,9 @@
+# PERET-002 (P002) Focused 3-Class Dataset Config
+path: ./datasets/p002_agri
+train: images/train
+val: images/val
+
+names:
+  0: healthy_leaf
+  1: diseased_leaf
+  2: weed

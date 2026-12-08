@@ -4,14 +4,20 @@ Simulates the 6WD rover, 5-state FSM, ToF obstacle turnaround, 500 ms UI teleop 
 5 s target cooldown, LWT availability, and retained state shadow over Mosquitto MQTT.
 """
 
+import io
 import json
 import math
 import os
 import random
 import time
+import urllib.request
 from datetime import datetime, timezone
 
 import paho.mqtt.client as mqtt
+try:
+    from PIL import Image, ImageDraw
+except ImportError:
+    Image = None
 
 MQTT_HOST = os.environ.get("PERET_MQTT_HOST", "127.0.0.1")
 MQTT_PORT = int(os.environ.get("PERET_MQTT_PORT", "1883"))
@@ -173,12 +179,39 @@ class MockRover:
         self.client.publish("peret002/telemetry/motion", json.dumps(motion), qos=0)
         self.client.publish("peret002/telemetry/sensors", json.dumps(sensors), qos=0)
 
+    def push_mock_frame(self) -> None:
+        if Image is None:
+            return
+        img = Image.new("RGB", (640, 360), (24, 34, 24))
+        draw = ImageDraw.Draw(img)
+        # Simulated crop row + leaf/weed shapes + YOLOv8n bounding box
+        draw.rectangle([0, 210, 640, 360], fill=(42, 34, 26))
+        draw.ellipse([110, 150, 220, 240], fill=(34, 139, 34))
+        draw.ellipse([360, 170, 455, 255], fill=(154, 205, 50))
+        draw.rectangle([355, 165, 460, 260], outline=(245, 158, 11), width=3)
+        draw.text((358, 148), "weed 0.89 (dx:+0.14)", fill=(245, 158, 11))
+        draw.line([(320, 160), (320, 200)], fill=(56, 189, 248), width=2)
+        draw.line([(300, 180), (340, 180)], fill=(56, 189, 248), width=2)
+        draw.text((14, 12), f"PERET-002 YOLOv8n 320px | FSM: {self.fsm}", fill=(217, 236, 207))
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=78)
+        try:
+            url = os.environ.get("PERET_FRAME_URL", "http://127.0.0.1:8000/api/internal/frame")
+            req = urllib.request.Request(url, data=buf.getvalue(), method="POST")
+            urllib.request.urlopen(req, timeout=0.1)
+        except Exception:
+            pass
+
     def run(self) -> None:
         self.client.connect(MQTT_HOST, MQTT_PORT, keepalive=15)
         self.client.loop_start()
+        tick = 0
         try:
             while True:
                 self.step(0.1)
+                if tick % 5 == 0:
+                    self.push_mock_frame()
+                tick += 1
                 time.sleep(0.1)
         except KeyboardInterrupt:
             self.client.publish("peret002/status/availability", "offline", qos=1, retain=True)

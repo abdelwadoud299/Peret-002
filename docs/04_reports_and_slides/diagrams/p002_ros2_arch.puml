@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #F6FAF4
+skinparam roundcorner 12
+skinparam shadowing false
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 13
+skinparam ArrowColor #194209
+skinparam ArrowThickness 1.8
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #194209
+  FontColor #194209
+  FontStyle bold
+}
+
+skinparam component {
+  BackgroundColor #D9ECCF
+  BorderColor #194209
+  FontColor #1E2E18
+  FontStyle bold
+}
+
+package "Layer 4: Operator Station" {
+  [React Operator HUD\n(Vite + Tailwind + mqtt.js)] as UI
+}
+
+package "Layer 3: Offline IoT Backend (Pi 4 AP)" {
+  [Mosquitto Broker\nTCP :1883 | WS :9001] as MQTT
+  [FastAPI + SQLite WAL\n/api/sync & /video_feed] as API
+}
+
+package "Layer 2: ROS 2 Humble (Pi 4 Headless)" {
+  [mqtt_iot_bridge_node\nQoS 0/1/2 + LWT + 500ms Timeout] as MBRIDGE
+  [vision_yolo_node\nYOLOv8n 320x320 ONNX INT8] as VISION
+  [patrol_nav_node\nToF <300mm Turnaround] as PATROL
+  [mission_fsm_node\nSingle FSM Authority + 5s Cooldown] as FSM
+  [esp32_bridge_node\n25 Hz Heartbeat + CRC-16] as EBRIDGE
+}
+
+package "Layer 1: Real-Time MCU" {
+  [ESP32 WROOM-32\n50 Hz PID · 200ms WD · 4x VL53L0X · MPU6050] as ESP32
+}
+
+UI <--> MQTT : "MQTT-WS (PERET-002-AP)"
+UI --> API : "HTTP /api/sync & MJPEG"
+MQTT <--> MBRIDGE
+MQTT --> API : "Store-and-Forward"
+VISION --> API : "/vision/annotated_frame"
+MBRIDGE --> FSM : "/teleop/cmd_vel, /fsm/mode_req, /system/estop"
+VISION --> FSM : "/vision/detections (dx, dy, conf)"
+PATROL --> FSM : "/patrol/cmd_vel"
+FSM --> EBRIDGE : "/cmd_vel, /gimbal_cmd"
+FSM --> MBRIDGE : "/fsm/state, /interventions/event"
+EBRIDGE <--> ESP32 : "USB-UART 921600bps + CRC-16"
+EBRIDGE --> PATROL : "/range/fl,fr"
+@enduml

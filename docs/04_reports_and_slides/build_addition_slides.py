@@ -1,252 +1,650 @@
-"""Build standalone 6-slide P002_Addition_Slides.pptx matching the team's Agri-Green theme."""
+#!/usr/bin/env python3
+"""
+Builds PERET-002 Team Addition Slides (P002_Addition_Slides.pptx).
+Visual-first, minimal-text, unique layout per slide matching the team deck's
+20.0" x 11.25" widescreen dimensions and Agri-Green palette.
+"""
 
-import os
+from pathlib import Path
+from PIL import Image
 from pptx import Presentation
-from pptx.dml.color import RGBColor
-from pptx.enum.shapes import MSO_SHAPE
-from pptx.enum.text import PP_ALIGN
 from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
+from pptx.enum.shapes import MSO_SHAPE
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-VIEWS_DIR = os.path.join(BASE_DIR, "cad_views")
-OUT_PPTX = os.path.join(BASE_DIR, "P002_Addition_Slides.pptx")
+BASE_DIR = Path(__file__).resolve().parent
+CAD_DIR = BASE_DIR / "cad_views"
+DIAG_DIR = BASE_DIR / "diagrams"
+OUT_PPTX = BASE_DIR / "P002_Addition_Slides.pptx"
 
-# Exact Agri-Green palette from Autonomous_Rover_Presentation_Formatted (1).pptx
+# Agri-Green Palette
 C_FOREST = RGBColor(0x19, 0x42, 0x09)
-C_DARK   = RGBColor(0x1E, 0x2E, 0x18)
-C_SAGE   = RGBColor(0x9B, 0xC4, 0x87)
-C_MINT   = RGBColor(0xD9, 0xEC, 0xCF)
-C_BG     = RGBColor(0xF6, 0xFA, 0xF4)
-C_WHITE  = RGBColor(0xFF, 0xFF, 0xFF)
-C_MUTED  = RGBColor(0x4B, 0x55, 0x63)
-
-prs = Presentation()
-prs.slide_width = Inches(20.0)
-prs.slide_height = Inches(11.25)
-BLANK = prs.slide_layouts[6]
+C_DARK = RGBColor(0x1E, 0x2E, 0x18)
+C_SAGE = RGBColor(0x9B, 0xC4, 0x87)
+C_MINT = RGBColor(0xD9, 0xEC, 0xCF)
+C_BG = RGBColor(0xF6, 0xFA, 0xF4)
+C_WHITE = RGBColor(0xFF, 0xFF, 0xFF)
+C_MUTED = RGBColor(0x4B, 0x55, 0x63)
+C_PASS_BG = RGBColor(0xDC, 0xFC, 0xE7)
+C_PASS_TXT = RGBColor(0x16, 0x65, 0x34)
+C_AMBER = RGBColor(0xD9, 0x77, 0x06)
 
 
-def add_header(slide, kicker: str, title: str, subtitle: str):
-    bg = slide.background.fill
-    bg.solid()
-    bg.fore_color.rgb = C_BG
+def set_bg(slide, color=C_BG):
+    bg = slide.background
+    fill = bg.fill
+    fill.solid()
+    fill.fore_color.rgb = color
 
-    # Top forest bar
-    bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(20.0), Inches(0.18))
-    bar.fill.solid(); bar.fill.fore_color.rgb = C_FOREST; bar.line.fill.background()
 
-    tb = slide.shapes.add_textbox(Inches(0.9), Inches(0.45), Inches(18.2), Inches(1.4))
-    tf = tb.text_frame; tf.word_wrap = True
+def add_header(slide, title_text, placement_badge):
+    # Top accent bar
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(20.0), Inches(0.14)
+    )
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = C_FOREST
+    bar.line.fill.background()
+
+    # Slide Title
+    tb = slide.shapes.add_textbox(Inches(0.65), Inches(0.32), Inches(14.5), Inches(0.95))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = tf.margin_right = tf.margin_top = tf.margin_bottom = 0
+    p = tf.paragraphs[0]
+    p.text = title_text
+    p.font.name = "Calibri"
+    p.font.size = Pt(34)
+    p.font.bold = True
+    p.font.color.rgb = C_FOREST
+
+    # Placement Badge (top right)
+    badge = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(15.65), Inches(0.42), Inches(3.7), Inches(0.56)
+    )
+    badge.adjustments[0] = 0.25
+    badge.fill.solid()
+    badge.fill.fore_color.rgb = C_MINT
+    badge.line.color.rgb = C_SAGE
+    badge.line.width = Pt(1.5)
+    btf = badge.text_frame
+    btf.word_wrap = False
+    btf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    bp = btf.paragraphs[0]
+    bp.text = placement_badge
+    bp.alignment = PP_ALIGN.CENTER
+    bp.font.name = "Calibri"
+    bp.font.size = Pt(15)
+    bp.font.bold = True
+    bp.font.color.rgb = C_FOREST
+
+    # Subtle divider line
+    line = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(0.65), Inches(1.32), Inches(18.7), Inches(0.03)
+    )
+    line.fill.solid()
+    line.fill.fore_color.rgb = C_SAGE
+    line.line.fill.background()
+
+
+def add_footer(slide, slide_num, total=6):
+    tb = slide.shapes.add_textbox(Inches(0.65), Inches(10.68), Inches(14.0), Inches(0.4))
+    tf = tb.text_frame
+    tf.margin_left = tf.margin_top = 0
+    p = tf.paragraphs[0]
+    p.text = "PERET-002  |  Agri-Guard 6WD Autonomous Rover  —  Team Addition Pack"
+    p.font.name = "Calibri"
+    p.font.size = Pt(13)
+    p.font.color.rgb = C_MUTED
+
+    nb = slide.shapes.add_textbox(Inches(17.5), Inches(10.68), Inches(1.85), Inches(0.4))
+    ntf = nb.text_frame
+    ntf.margin_right = ntf.margin_top = 0
+    np = ntf.paragraphs[0]
+    np.text = f"{slide_num} / {total}"
+    np.alignment = PP_ALIGN.RIGHT
+    np.font.name = "Calibri"
+    np.font.size = Pt(13)
+    np.font.bold = True
+    np.font.color.rgb = C_FOREST
+
+
+def add_card(slide, left, top, width, height, fill_color=C_WHITE, border_color=C_SAGE, radius=0.04):
+    card = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height)
+    )
+    card.adjustments[0] = radius
+    card.fill.solid()
+    card.fill.fore_color.rgb = fill_color
+    if border_color is not None:
+        card.line.color.rgb = border_color
+        card.line.width = Pt(1.5)
+    else:
+        card.line.fill.background()
+    return card
+
+
+def add_contained_picture(slide, img_path: Path, box_l, box_t, box_w, box_h, pad=0.14):
+    """Add image centered inside (box_l, box_t, box_w, box_h) preserving exact aspect ratio."""
+    with Image.open(img_path) as im:
+        iw, ih = im.size
+    avail_w = box_w - 2 * pad
+    avail_h = box_h - 2 * pad
+    scale = min(avail_w / iw, avail_h / ih)
+    draw_w = iw * scale
+    draw_h = ih * scale
+    x = box_l + (box_w - draw_w) / 2.0
+    y = box_t + (box_h - draw_h) / 2.0
+    return slide.shapes.add_picture(str(img_path), Inches(x), Inches(y), Inches(draw_w), Inches(draw_h))
+
+
+def add_caption_bar(slide, left, top, width, text, bg_color=C_MINT, txt_color=C_FOREST):
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(0.46)
+    )
+    bar.adjustments[0] = 0.2
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = bg_color
+    bar.line.fill.background()
+    tf = bar.text_frame
+    tf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    p = tf.paragraphs[0]
+    p.text = text
+    p.alignment = PP_ALIGN.CENTER
+    p.font.name = "Calibri"
+    p.font.size = Pt(15)
+    p.font.bold = True
+    p.font.color.rgb = txt_color
+
+
+# ==============================================================================
+# SLIDE 1: 4-Layer IoT & ROS 2 Software Architecture
+# ==============================================================================
+def build_slide_1(prs):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide)
+    add_header(slide, "4-Layer IoT & ROS 2 Software Architecture", "INSERT AFTER SLIDE 4")
+
+    # Left: PlantUML 4-Layer Architecture Diagram (67% width)
+    add_card(slide, 0.65, 1.55, 12.45, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
+    add_contained_picture(slide, DIAG_DIR / "p002_ros2_arch.png", 0.65, 1.55, 12.45, 8.35, pad=0.18)
+    add_caption_bar(slide, 0.85, 9.80, 12.05, "ROS 2 Humble Nodes, Edge Firmware & Offline-First MQTT Stack")
+
+    # Right: 3 concise callout pills
+    pills = [
+        (
+            "L1–L2  |  Edge Control",
+            "ESP32 @ 50 Hz",
+            "6WD Differential Kinematics\n4x VL53L0X + MPU6050\n2-DOF Pan-Tilt Servo Target",
+            C_MINT,
+        ),
+        (
+            "L3  |  ROS 2 Humble",
+            "Jetson Orin Nano / Pi 4B",
+            "YOLOv8n @ 320 px Weed Detection\nNav2 + Visual Servoing Loop\n200 ms Command Watchdog",
+            C_WHITE,
+        ),
+        (
+            "L4  |  Offline Cloud & HUD",
+            "Mosquitto + FastAPI + React",
+            "Local AP Field Hotspot\nSQLite WAL Store-and-Forward\nLive MJPEG + E-Stop Console",
+            C_MINT,
+        ),
+    ]
+    for idx, (tag, subtitle, body, bg) in enumerate(pills):
+        top = 1.55 + idx * 3.02
+        add_card(slide, 13.40, top, 5.95, 2.80, fill_color=bg, border_color=C_SAGE, radius=0.06)
+
+        tb = slide.shapes.add_textbox(Inches(13.65), Inches(top + 0.18), Inches(5.45), Inches(2.45))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        tf.margin_left = tf.margin_top = 0
+
+        p0 = tf.paragraphs[0]
+        p0.text = tag
+        p0.font.name = "Calibri"
+        p0.font.size = Pt(22)
+        p0.font.bold = True
+        p0.font.color.rgb = C_FOREST
+
+        p1 = tf.add_paragraph()
+        p1.text = subtitle
+        p1.font.name = "Calibri"
+        p1.font.size = Pt(16)
+        p1.font.bold = True
+        p1.font.color.rgb = C_MUTED
+        p1.space_after = Pt(8)
+
+        for line_txt in body.split("\n"):
+            pl = tf.add_paragraph()
+            pl.text = f"•  {line_txt}"
+            pl.font.name = "Calibri"
+            pl.font.size = Pt(16)
+            pl.font.color.rgb = C_DARK
+            pl.space_after = Pt(3)
+
+    add_footer(slide, 1)
+
+
+# ==============================================================================
+# SLIDE 2: Power Distribution & Safety FSM
+# ==============================================================================
+def build_slide_2(prs):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide)
+    add_header(slide, "Power Distribution & Safety State Machine", "INSERT AFTER SLIDE 6")
+
+    # Left: PlantUML FSM State Diagram
+    add_card(slide, 0.65, 1.55, 10.65, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
+    add_contained_picture(slide, DIAG_DIR / "p002_fsm_state.png", 0.65, 1.55, 10.65, 8.35, pad=0.18)
+    add_caption_bar(slide, 0.85, 9.80, 10.25, "Deterministic Fail-Safe FSM — Zero Uncontrolled Motion")
+
+    # Right Top: Dual-5V Isolated Power Tree
+    add_card(slide, 11.60, 1.55, 7.75, 4.35, fill_color=C_WHITE, border_color=C_SAGE, radius=0.04)
+    pt_title = slide.shapes.add_textbox(Inches(11.85), Inches(1.70), Inches(7.25), Inches(0.5))
+    pt_tf = pt_title.text_frame
+    pt_p = pt_tf.paragraphs[0]
+    pt_p.text = "Isolated Dual-5V Power Tree"
+    pt_p.font.name = "Calibri"
+    pt_p.font.size = Pt(21)
+    pt_p.font.bold = True
+    pt_p.font.color.rgb = C_FOREST
+
+    # Source Box
+    src = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(11.90), Inches(2.35), Inches(2.15), Inches(3.20)
+    )
+    src.adjustments[0] = 0.08
+    src.fill.solid()
+    src.fill.fore_color.rgb = C_FOREST
+    src.line.fill.background()
+    stf = src.text_frame
+    stf.word_wrap = True
+    stf.vertical_anchor = MSO_ANCHOR.MIDDLE
+    sp = stf.paragraphs[0]
+    sp.text = "3S 11.1V\nLiPo Pack\n\n+ Main Fuse\n& E-Stop"
+    sp.alignment = PP_ALIGN.CENTER
+    sp.font.name = "Calibri"
+    sp.font.size = Pt(18)
+    sp.font.bold = True
+    sp.font.color.rgb = C_WHITE
+
+    # 3 Rails on Right
+    rails = [
+        ("11.1V Direct", "2x BTS7960 -> 6WD Motors", C_MINT),
+        ("5V / 3A UBEC #1", "ESP32 + 2-DOF Servos", C_BG),
+        ("5V / 3A UBEC #2", "Pi 4B / Jetson (Isolated)", C_MINT),
+    ]
+    for idx, (r_title, r_sub, r_bg) in enumerate(rails):
+        ry = 2.35 + idx * 1.12
+        # Arrow connector
+        arr = slide.shapes.add_shape(
+            MSO_SHAPE.RIGHT_ARROW, Inches(14.15), Inches(ry + 0.30), Inches(0.42), Inches(0.34)
+        )
+        arr.fill.solid()
+        arr.fill.fore_color.rgb = C_SAGE
+        arr.line.fill.background()
+
+        rb = slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(14.65), Inches(ry), Inches(4.40), Inches(0.95)
+        )
+        rb.adjustments[0] = 0.12
+        rb.fill.solid()
+        rb.fill.fore_color.rgb = r_bg
+        rb.line.color.rgb = C_SAGE
+        rb.line.width = Pt(1.2)
+        rtf = rb.text_frame
+        rtf.word_wrap = True
+        rtf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        rp0 = rtf.paragraphs[0]
+        rp0.text = r_title
+        rp0.font.name = "Calibri"
+        rp0.font.size = Pt(16)
+        rp0.font.bold = True
+        rp0.font.color.rgb = C_FOREST
+        rp1 = rtf.add_paragraph()
+        rp1.text = r_sub
+        rp1.font.name = "Calibri"
+        rp1.font.size = Pt(14)
+        rp1.font.color.rgb = C_DARK
+
+    # Right Bottom: 2x2 Safety Metric Tiles
+    metrics = [
+        ("200 ms", "CMD_VEL Watchdog\nAuto-Stop Timeout"),
+        ("500 ms", "MQTT LWT Disconnect\nSafe Halt Trigger"),
+        ("> 25°", "MPU6050 Tilt Cutoff\nRoll / Pitch Guard"),
+        ("< 200 mm", "4x VL53L0X ToF\nCollision Freeze"),
+    ]
+    for idx, (big_val, desc) in enumerate(metrics):
+        col = idx % 2
+        row = idx // 2
+        mx = 11.60 + col * 3.96
+        my = 6.15 + row * 2.18
+        add_card(slide, mx, my, 3.78, 2.02, fill_color=C_WHITE, border_color=C_SAGE, radius=0.06)
+
+        tb = slide.shapes.add_textbox(Inches(mx + 0.18), Inches(my + 0.22), Inches(3.42), Inches(1.6))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        p0 = tf.paragraphs[0]
+        p0.text = big_val
+        p0.alignment = PP_ALIGN.CENTER
+        p0.font.name = "Calibri"
+        p0.font.size = Pt(34)
+        p0.font.bold = True
+        p0.font.color.rgb = C_FOREST
+
+        p1 = tf.add_paragraph()
+        p1.text = desc
+        p1.alignment = PP_ALIGN.CENTER
+        p1.font.name = "Calibri"
+        p1.font.size = Pt(15)
+        p1.font.color.rgb = C_MUTED
+
+    add_footer(slide, 2)
+
+
+# ==============================================================================
+# SLIDE 3: 6WD Rocker-Bogie Mechanical Architecture
+# ==============================================================================
+def build_slide_3(prs):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide)
+    add_header(slide, "6WD Rocker-Bogie Mechanical Architecture", "INSERT AFTER SLIDE 8")
+
+    # Left CAD Card: DWG-01 4-View Orthographic & Isometric
+    add_card(slide, 0.65, 1.55, 9.20, 7.05, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
+    add_contained_picture(slide, CAD_DIR / "p002_dwg01_blueprint.png", 0.65, 1.55, 9.20, 6.50, pad=0.14)
+    add_caption_bar(slide, 0.85, 8.05, 8.80, "DWG-01  —  Orthographic & Isometric Engineering Blueprint")
+
+    # Right CAD Card: Shaded 3D Labeled Assembly
+    add_card(slide, 10.15, 1.55, 9.20, 7.05, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
+    add_contained_picture(slide, CAD_DIR / "p002_labeled_architecture.png", 10.15, 1.55, 9.20, 6.50, pad=0.14)
+    add_caption_bar(slide, 10.35, 8.05, 8.80, "3D Shaded Assembly  —  Labeled Subsystems & Payload")
+
+    # Bottom Row: 3 Spec Chips
+    chips = [
+        ("3 mm Laser-Cut MDF / Acrylic", "Rapid flat-pack fabrication for chassis & linkage arms"),
+        ("608ZZ Bearings + M8 / M3", "Zero-bind differential & bogie pivot joints"),
+        ("105 mm Belly Clearance", "372 mm outer track x 385 mm overall length"),
+    ]
+    for idx, (c_title, c_sub) in enumerate(chips):
+        cx = 0.65 + idx * 6.32
+        add_card(slide, cx, 8.85, 6.06, 1.55, fill_color=C_MINT, border_color=C_SAGE, radius=0.08)
+        tb = slide.shapes.add_textbox(Inches(cx + 0.22), Inches(8.98), Inches(5.62), Inches(1.28))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        p0 = tf.paragraphs[0]
+        p0.text = c_title
+        p0.alignment = PP_ALIGN.CENTER
+        p0.font.name = "Calibri"
+        p0.font.size = Pt(21)
+        p0.font.bold = True
+        p0.font.color.rgb = C_FOREST
+
+        p1 = tf.add_paragraph()
+        p1.text = c_sub
+        p1.alignment = PP_ALIGN.CENTER
+        p1.font.name = "Calibri"
+        p1.font.size = Pt(15)
+        p1.font.color.rgb = C_DARK
+
+    add_footer(slide, 3)
+
+
+# ==============================================================================
+# SLIDE 4: Kinematic Terrain Verification (FreeCAD + Sim)
+# ==============================================================================
+def build_slide_4(prs):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide)
+    add_header(slide, "Kinematic Terrain Verification (FreeCAD + Sim)", "INSERT AFTER SLIDE 9")
+
+    # Left: Animated Terrain Traversal GIF
+    add_card(slide, 0.65, 1.55, 11.20, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
+    add_contained_picture(slide, CAD_DIR / "p002_terrain_sim.gif", 0.65, 1.55, 11.20, 8.35, pad=0.16)
+    add_caption_bar(slide, 0.85, 9.80, 10.80, "6WD Differential Rocker-Bogie Traversing 50 mm Ridge Obstacle")
+
+    # Right Top: Hero KPI Card
+    add_card(slide, 12.15, 1.55, 7.20, 4.15, fill_color=C_FOREST, border_color=None, radius=0.05)
+    tb = slide.shapes.add_textbox(Inches(12.45), Inches(1.85), Inches(6.60), Inches(3.60))
+    tf = tb.text_frame
+    tf.word_wrap = True
+
     p0 = tf.paragraphs[0]
-    r0 = p0.add_run(); r0.text = kicker.upper()
-    r0.font.name = "Abadi"; r0.font.size = Pt(14); r0.font.bold = True; r0.font.color.rgb = C_FOREST
+    p0.text = "CHASSIS PITCH REDUCTION"
+    p0.alignment = PP_ALIGN.CENTER
+    p0.font.name = "Calibri"
+    p0.font.size = Pt(16)
+    p0.font.bold = True
+    p0.font.color.rgb = C_SAGE
 
     p1 = tf.add_paragraph()
-    r1 = p1.add_run(); r1.text = title
-    r1.font.name = "Abadi"; r1.font.size = Pt(34); r1.font.bold = True; r1.font.color.rgb = C_DARK
+    p1.text = "94%"
+    p1.alignment = PP_ALIGN.CENTER
+    p1.font.name = "Calibri"
+    p1.font.size = Pt(76)
+    p1.font.bold = True
+    p1.font.color.rgb = C_WHITE
 
     p2 = tf.add_paragraph()
-    r2 = p2.add_run(); r2.text = subtitle
-    r2.font.name = "Abadi"; r2.font.size = Pt(17); r2.font.color.rgb = C_MUTED
+    p2.text = "5.78°  ->  0.34°"
+    p2.alignment = PP_ALIGN.CENTER
+    p2.font.name = "Calibri"
+    p2.font.size = Pt(30)
+    p2.font.bold = True
+    p2.font.color.rgb = C_MINT
 
+    p3 = tf.add_paragraph()
+    p3.text = "Over 50 mm step height (stabilizes Edge AI camera)"
+    p3.alignment = PP_ALIGN.CENTER
+    p3.font.name = "Calibri"
+    p3.font.size = Pt(15)
+    p3.font.color.rgb = C_SAGE
 
-def add_card(slide, x, y, w, h, title, bullets, header_bg=C_FOREST, body_bg=C_WHITE):
-    card = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(x), Inches(y), Inches(w), Inches(h))
-    card.adjustments[0] = 0.04
-    card.fill.solid(); card.fill.fore_color.rgb = body_bg
-    card.line.color.rgb = C_SAGE; card.line.width = Pt(1.5)
+    # Right Bottom: 2x2 FreeCAD V1-V4 Clearance Badges
+    checks = [
+        ("V1", "Linkage Envelope", "Zero chassis-arm collision"),
+        ("V2", "Wheel Travel", "±65 mm vertical articulation"),
+        ("V3", "Belly Clearance", "105 mm static ground gap"),
+        ("V4", "Diff Pivot Sweep", "Full-stroke free rotation"),
+    ]
+    for idx, (code, title, detail) in enumerate(checks):
+        col = idx % 2
+        row = idx // 2
+        cx = 12.15 + col * 3.68
+        cy = 5.95 + row * 2.28
+        add_card(slide, cx, cy, 3.52, 2.12, fill_color=C_WHITE, border_color=C_SAGE, radius=0.06)
 
-    hdr = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(x + 0.08), Inches(y + 0.08), Inches(w - 0.16), Inches(0.58))
-    hdr.fill.solid(); hdr.fill.fore_color.rgb = header_bg; hdr.line.fill.background()
-    htf = hdr.text_frame
-    hp = htf.paragraphs[0]; hp.alignment = PP_ALIGN.LEFT
-    hr = hp.add_run(); hr.text = "  " + title
-    hr.font.name = "Abadi"; hr.font.size = Pt(18); hr.font.bold = True; hr.font.color.rgb = C_WHITE
+        # PASS pill
+        pill = slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cx + 0.20), Inches(cy + 0.20), Inches(1.45), Inches(0.44)
+        )
+        pill.adjustments[0] = 0.35
+        pill.fill.solid()
+        pill.fill.fore_color.rgb = C_PASS_BG
+        pill.line.fill.background()
+        ptf = pill.text_frame
+        ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        pp = ptf.paragraphs[0]
+        pp.text = f"{code}  PASS"
+        pp.alignment = PP_ALIGN.CENTER
+        pp.font.name = "Calibri"
+        pp.font.size = Pt(14)
+        pp.font.bold = True
+        pp.font.color.rgb = C_PASS_TXT
 
-    btb = slide.shapes.add_textbox(Inches(x + 0.25), Inches(y + 0.78), Inches(w - 0.5), Inches(h - 0.9))
-    btf = btb.text_frame; btf.word_wrap = True
-    for idx, b in enumerate(bullets):
-        p = btf.paragraphs[0] if idx == 0 else btf.add_paragraph()
-        p.space_after = Pt(8)
-        r = p.add_run(); r.text = "• " + b
-        r.font.name = "Abadi"; r.font.size = Pt(15.5); r.font.color.rgb = C_DARK
+        ctb = slide.shapes.add_textbox(Inches(cx + 0.20), Inches(cy + 0.78), Inches(3.12), Inches(1.18))
+        ctf = ctb.text_frame
+        ctf.word_wrap = True
+        cp0 = ctf.paragraphs[0]
+        cp0.text = title
+        cp0.font.name = "Calibri"
+        cp0.font.size = Pt(19)
+        cp0.font.bold = True
+        cp0.font.color.rgb = C_FOREST
 
+        cp1 = ctf.add_paragraph()
+        cp1.text = detail
+        cp1.font.name = "Calibri"
+        cp1.font.size = Pt(14)
+        cp1.font.color.rgb = C_MUTED
 
-def add_footer(slide, num: int):
-    tb = slide.shapes.add_textbox(Inches(0.9), Inches(10.65), Inches(18.2), Inches(0.4))
-    tf = tb.text_frame
-    p = tf.paragraphs[0]
-    r = p.add_run(); r.text = f"PERET-002 (P002)  •  Autonomous Agricultural Rover  |  Addition Slide {num} of 6"
-    r.font.name = "Abadi"; r.font.size = Pt(12); r.font.color.rgb = C_MUTED
+    add_footer(slide, 4)
 
 
 # ==============================================================================
-# SLIDE 1: 4-Layer Split-Compute & Offline IoT Architecture
+# SLIDE 5: Offline-First Field Telemetry & Operator HUD
 # ==============================================================================
-s1 = prs.slides.add_slide(BLANK)
-add_header(s1, "System Architecture  •  Software & IoT",
-           "4-Layer Split-Compute & Offline IoT Architecture",
-           "Deterministic separation between real-time motor control, Edge AI/ROS 2, offline MQTT, and React UI")
+def build_slide_5(prs):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide)
+    add_header(slide, "Offline-First Field Telemetry & Operator HUD", "INSERT AFTER SLIDE 10")
 
-layers = [
-    ("Layer 1: Real-Time MCU", "ESP32 WROOM-32", [
-        "50 Hz differential-drive PID + quadrature encoders",
-        "Reads 4× VL53L0X (via TCA9548A) & MPU6050 IMU",
-        "Drives 2× BTS7960 + 2× SG90 Pan-Tilt + LED/Buzzer",
-        "200 ms serial watchdog & <200 mm hard-stop reflex",
-    ], C_FOREST),
-    ("Layer 2: Edge Compute", "Raspberry Pi 4 (ROS 2 Humble)", [
-        "Ubuntu 22.04 Server Headless + zram (2 GB RAM safe)",
-        "vision_yolo_node: YOLOv8n 320×320 ONNX INT8 (≥5 FPS)",
-        "mission_fsm_node: Single FSM authority + 5 s cooldown",
-        "Dedicated 25 Hz heartbeat thread (CRC-16/CCITT-FALSE)",
-    ], C_DARK),
-    ("Layer 3: Offline Backend", "Pi 4 AP + Mosquitto + SQLite", [
-        "Self-contained WPA2 Wi-Fi AP (PERET-002-AP) — zero internet",
-        "Mosquitto MQTT broker: TCP :1883 & WebSockets :9001",
-        "FastAPI + SQLite (WAL mode) Store-and-Forward",
-        "Per-table /api/sync cursors + MJPEG /video_feed",
-    ], C_FOREST),
-    ("Layer 4: Operator HUD", "React (Vite + Tailwind)", [
-        "Live annotated /video_feed with YOLOv8n bounding boxes",
-        "LWT availability badge (ONLINE/OFFLINE) & FSM pill",
-        "Virtual D-Pad teleop (500 ms Pi safety timeout)",
-        "QoS 2 Emergency Stop, Reset Fault & Synced Log",
-    ], C_DARK),
-]
-for i, (t1, sub, bul, col) in enumerate(layers):
-    x = 0.9 + i * 4.65
-    add_card(s1, x, 2.25, 4.35, 7.6, f"{t1}\n", [sub] + bul, header_bg=col)
-    if i < 3:
-        arr = s1.shapes.add_shape(MSO_SHAPE.RIGHT_ARROW, Inches(x + 4.38), Inches(5.7), Inches(0.24), Inches(0.45))
-        arr.fill.solid(); arr.fill.fore_color.rgb = C_SAGE; arr.line.fill.background()
-add_footer(s1, 1)
+    # Left: Live React Operator HUD Screenshot (65% width)
+    add_card(slide, 0.65, 1.55, 12.20, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
+    add_contained_picture(slide, CAD_DIR / "p002_react_hud_live.png", 0.65, 1.55, 12.20, 8.35, pad=0.14)
+    add_caption_bar(
+        slide,
+        0.85,
+        9.80,
+        11.80,
+        "Live React Operator HUD  —  MJPEG Edge AI Feed, Teleop, ToF Bars & Sync Log",
+    )
 
-# ==============================================================================
-# SLIDE 2: Power Distribution, Isolation & Safety Interlocks
-# ==============================================================================
-s2 = prs.slides.add_slide(BLANK)
-add_header(s2, "Electrical & Safety  •  Power Isolation",
-           "Power Distribution, Isolation & Safety Interlocks",
-           "Protecting the Raspberry Pi 4 from motor/servo brownouts and guaranteeing fail-safe halts")
+    # Right: 3 IoT Resilience Badges
+    badges = [
+        (
+            "PERET-002-AP",
+            "Local Field Wi-Fi Hotspot",
+            "Operates completely offline in rural greenhouses with zero internet dependency.",
+            C_MINT,
+        ),
+        (
+            "MQTT QoS 0/1/2 + LWT",
+            "Deterministic Broker Link",
+            "QoS 0 telemetry, QoS 1 intervention logs, QoS 2 E-Stop & Last Will disconnect guard.",
+            C_WHITE,
+        ),
+        (
+            "SQLite WAL Sync",
+            "Store-and-Forward Buffer",
+            "Logs every weed detection locally; auto-syncs to central dashboard when uplink returns.",
+            C_MINT,
+        ),
+    ]
+    for idx, (title, sub, desc, bg) in enumerate(badges):
+        by = 1.55 + idx * 3.02
+        add_card(slide, 13.15, by, 6.20, 2.80, fill_color=bg, border_color=C_SAGE, radius=0.06)
 
-add_card(s2, 0.9, 2.25, 8.8, 4.0, "Isolated Dual-5V Power Tree", [
-    "Source: 12V 3S 18650 Li-ion pack + BMS -> Main Inline Fuse (before all branches).",
-    "Motor Branch: Main Fuse -> 12V DC E-Stop Relay -> Left & Right BTS7960.",
-    "Buck #1 (5V 3A+): Dedicated strictly to Raspberry Pi 4 + Fan + USB Webcam.",
-    "Buck #2 (5V): Isolated rail for ESP32 VIN + 2× SG90 Pan-Tilt servos.",
-    "Data-Only USB Cable: 5V VBUS cut so Pi never back-powers Buck #2.",
-], header_bg=C_FOREST)
+        tb = slide.shapes.add_textbox(Inches(13.42), Inches(by + 0.22), Inches(5.66), Inches(2.38))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        p0 = tf.paragraphs[0]
+        p0.text = title
+        p0.font.name = "Calibri"
+        p0.font.size = Pt(24)
+        p0.font.bold = True
+        p0.font.color.rgb = C_FOREST
 
-add_card(s2, 10.2, 2.25, 8.9, 4.0, "4-Layer Hardware & Software Watchdogs", [
-    "Hardware E-Stop (GPIO39): Physical mushroom switch cuts 12V motor relay.",
-    "200 ms Serial Watchdog: ESP32 latches ESTOP_FAULT if Pi heartbeat drops.",
-    "500 ms UI Teleop Timeout: Pi zeroes /cmd_vel if laptop disconnects mid-drive.",
-    ">25° Tilt Interlock: MPU6050 pitch/roll >25° cuts BTS7960 EN=0.",
-    "<200 mm Reflex Stop: Local ESP32 ToF hard-stop independent of Pi CPU load.",
-], header_bg=C_DARK)
+        p1 = tf.add_paragraph()
+        p1.text = sub
+        p1.font.name = "Calibri"
+        p1.font.size = Pt(16)
+        p1.font.bold = True
+        p1.font.color.rgb = C_MUTED
+        p1.space_after = Pt(8)
 
-add_card(s2, 0.9, 6.55, 18.2, 3.3, "Strapping-Safe ESP32 (WROOM-32) Pinout & Signal Conditioning", [
-    "Avoids all boot/strapping pins (GPIO 0, 2, 12, 15) and boot-glitch pins (GPIO 14, 5).",
-    "Battery Voltage ADC (GPIO36/VP): 30kΩ / 10kΩ divider maps 12.6V max -> 3.15V safe ADC.",
-    "Encoders (GPIO34/35 & 16/17): 3.3V-safe level shifting + 10kΩ pull-ups on input-only pins.",
-    "I2C Bus (GPIO21/22): MPU6050 (0x68) + TCA9548A (0x70) isolating 4× VL53L0X (fl, fr, rl, rr).",
-], header_bg=C_FOREST, body_bg=C_MINT)
-add_footer(s2, 2)
+        p2 = tf.add_paragraph()
+        p2.text = desc
+        p2.font.name = "Calibri"
+        p2.font.size = Pt(16)
+        p2.font.color.rgb = C_DARK
+
+    add_footer(slide, 5)
+
 
 # ==============================================================================
-# SLIDE 3: 6WD Rocker-Bogie Mechanical Design (FreeCAD 26.3)
+# SLIDE 6: Cairo Prototype BOM & Verification Status
 # ==============================================================================
-s3 = prs.slides.add_slide(BLANK)
-add_header(s3, "Mechanical Engineering  •  FreeCAD 26.3",
-           "6WD Rocker-Bogie & Enclosed Chassis Design",
-           "Sun/dust protection, internal wire management, -25° Webcam mast, and Cairo-ready M3/M8 fasteners")
+def build_slide_6(prs):
+    slide = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(slide)
+    add_header(slide, "Cairo Prototype BOM & Verification Status", "INSERT AFTER SLIDE 13")
 
-s3.shapes.add_picture(os.path.join(VIEWS_DIR, "p002_labeled_architecture.png"), Inches(0.9), Inches(2.15), width=Inches(11.3))
-s3.shapes.add_picture(os.path.join(VIEWS_DIR, "p002_open_lid.png"), Inches(12.5), Inches(2.15), width=Inches(6.6))
+    # Left: Horizontal BOM Cost Chart
+    add_card(slide, 0.65, 1.55, 11.00, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
+    add_contained_picture(slide, DIAG_DIR / "p002_bom_chart.png", 0.65, 1.55, 11.00, 8.35, pad=0.18)
+    add_caption_bar(slide, 0.85, 9.80, 10.60, "Cairo Retail BOM (~15,140 EGP)  —  Reuses Owned RPi 4B & ESP32")
 
-add_card(s3, 12.5, 6.05, 6.6, 3.85, "Manufacturing & Fastener Baseline", [
-    "3 mm Cairo MDF/Plywood 5-panel box + Smoked Acrylic vented lid (105 mm clearance).",
-    "Compact 300 × 340 mm footprint + Ø85 mm wheels (2.5×+ JGA25-370 turn torque).",
-    "608ZZ bearings + M8×45 mm Nyloc bolts on 4 main pivots; M3 everywhere else.",
-    "Front -25° USB Webcam mast clears Pan-Tilt gimbal; 4× VL53L0X corner mounts.",
-], header_bg=C_FOREST)
-add_footer(s3, 3)
+    # Right: 2x3 Verification Check Grid
+    checks = [
+        ("pytest", "Backend & SQLite\nStore-and-Forward"),
+        ("g++ Build", "ESP32 Firmware\n& Safety FSM"),
+        ("vite build", "React Operator HUD\nProduction Bundle"),
+        ("SIL E2E", "Mosquitto + FastAPI\n+ Mock Rover"),
+        ("FreeCAD V1–V4", "Geometric Clearance\nAll 4 Checks Pass"),
+        ("Terrain Sim", "50 mm Step Test\n94% Pitch Reduction"),
+    ]
+    for idx, (name, detail) in enumerate(checks):
+        col = idx % 2
+        row = idx // 2
+        cx = 11.95 + col * 3.78
+        cy = 1.55 + row * 3.00
+        add_card(slide, cx, cy, 3.62, 2.80, fill_color=C_WHITE, border_color=C_SAGE, radius=0.06)
 
-# ==============================================================================
-# SLIDE 4: Uneven-Terrain Kinematics & CAD Verification (V1-V4)
-# ==============================================================================
-s4 = prs.slides.add_slide(BLANK)
-add_header(s4, "Mechanical Verification  •  Kinematics & Simulation",
-           "Uneven-Terrain Kinematics & Automated Checks (V1–V4)",
-           "Continuous asymmetric wave simulation proving differential-bar pitch stabilization")
+        pill = slide.shapes.add_shape(
+            MSO_SHAPE.ROUNDED_RECTANGLE, Inches(cx + 0.22), Inches(cy + 0.24), Inches(1.40), Inches(0.42)
+        )
+        pill.adjustments[0] = 0.35
+        pill.fill.solid()
+        pill.fill.fore_color.rgb = C_PASS_BG
+        pill.line.fill.background()
+        ptf = pill.text_frame
+        ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        pp = ptf.paragraphs[0]
+        pp.text = "VERIFIED"
+        pp.alignment = PP_ALIGN.CENTER
+        pp.font.name = "Calibri"
+        pp.font.size = Pt(13)
+        pp.font.bold = True
+        pp.font.color.rgb = C_PASS_TXT
 
-s4.shapes.add_picture(os.path.join(VIEWS_DIR, "p002_terrain_sim.gif"), Inches(0.9), Inches(2.2), width=Inches(10.8))
+        tb = slide.shapes.add_textbox(Inches(cx + 0.22), Inches(cy + 0.82), Inches(3.18), Inches(1.78))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        p0 = tf.paragraphs[0]
+        p0.text = name
+        p0.font.name = "Calibri"
+        p0.font.size = Pt(22)
+        p0.font.bold = True
+        p0.font.color.rgb = C_FOREST
+        p0.space_after = Pt(6)
 
-add_card(s4, 12.0, 2.2, 7.1, 3.55, "Why the Differential Bar Matters", [
-    "Without it, the body flops freely on the main pivot pins.",
-    "Bolted Diff_Center_Tower + Tie-Rods enforce:  θ_body = ½ (θ_L + θ_R).",
-    "36-frame continuous wave (36 mm asymmetric hills, 180° L/R phase):",
-    "Peak Rocker Pitch: 5.78°  ->  Peak Body/Camera Pitch: 0.34°.",
-], header_bg=C_DARK)
+        p1 = tf.add_paragraph()
+        p1.text = detail
+        p1.font.name = "Calibri"
+        p1.font.size = Pt(15)
+        p1.font.color.rgb = C_MUTED
 
-add_card(s4, 12.0, 6.0, 7.1, 3.9, "Automated FreeCAD B-Rep Checks (V1–V4)", [
-    "V1 (Enclosure Fit): 0.000 mm³ overlap between boards and box walls.",
-    "V2 (Webcam Sightline): 60° FOV at -25° unobstructed above gimbal.",
-    "V3 (Articulation Sweep): ±15° rocker sweep keeps >20 mm clearance.",
-    "V4 (Fabrication Files): 6× 3 mm DXFs + 7× watertight STLs exported.",
-], header_bg=C_FOREST, body_bg=C_MINT)
-add_footer(s4, 4)
+    add_footer(slide, 6)
 
-# ==============================================================================
-# SLIDE 5: Offline MQTT IoT & React Operator Dashboard
-# ==============================================================================
-s5 = prs.slides.add_slide(BLANK)
-add_header(s5, "IoT & Operator Interface  •  Offline Resilience",
-           "Offline MQTT IoT & React Operator Dashboard",
-           "Built for university halls with blocked Wi-Fi/cellular—zero cloud dependency")
 
-add_card(s5, 0.9, 2.25, 8.8, 7.6, "IoT Architecture (Mosquitto + SQLite WAL)", [
-    "Self-Hosted Network: Pi 4 runs WPA2 hotspot (PERET-002-AP, 192.168.4.1).",
-    "QoS Differentiation: QoS 0 (10 Hz motion/ToF) · QoS 1 (modes/events) · QoS 2 (E-Stop/Reset).",
-    "Last Will & Testament (LWT): Instant 'offline' alert on peret002/status/availability.",
-    "Retained Device Shadow: peret002/state/shadow restores UI state on page refresh.",
-    "Store-and-Forward: SQLite (WAL mode) logs all events during disconnects; React backfills via per-table /api/sync cursors.",
-], header_bg=C_FOREST)
+def main():
+    prs = Presentation()
+    prs.slide_width = Inches(20.0)
+    prs.slide_height = Inches(11.25)
 
-add_card(s5, 10.2, 2.25, 8.9, 7.6, "React Operator HUD (Vite + Tailwind + mqtt.js)", [
-    "Top Status Bar: LWT rover availability badge, FSM state pill, Battery Voltage, Reset Fault & oversized QoS 2 Emergency Stop.",
-    "Live Vision Panel: MJPEG /video_feed with real-time YOLOv8n bounding boxes & target LED status.",
-    "Control & Telemetry: Mode switcher (IDLE, MANUAL_TELEOP, AUTO_PATROL), D-Pad teleop, velocity (v, ω), and 4× VL53L0X bars.",
-    "Synced Intervention Log: Live MQTT events merged seamlessly with SQLite /api/sync history.",
-], header_bg=C_DARK)
-add_footer(s5, 5)
+    build_slide_1(prs)
+    build_slide_2(prs)
+    build_slide_3(prs)
+    build_slide_4(prs)
+    build_slide_5(prs)
+    build_slide_6(prs)
 
-# ==============================================================================
-# SLIDE 6: Egypt Priced BOM & Verified Pre-Hardware Progress
-# ==============================================================================
-s6 = prs.slides.add_slide(BLANK)
-add_header(s6, "Project Readiness  •  Budget & Verification",
-           "Egypt Priced BOM & Verified Pre-Hardware Progress",
-           "Local Cairo retail pricing and software/CAD checks already passing ahead of hardware assembly")
+    prs.save(str(OUT_PPTX))
+    print(f"Saved {OUT_PPTX} ({OUT_PPTX.stat().st_size:,} bytes)")
 
-add_card(s6, 0.9, 2.25, 8.8, 7.6, "Cairo Retail BOM Summary (~14.3k–15.2k EGP)", [
-    "Already Owned (0 EGP): ESP32 WROOM-32, subset encoder motors, 18650 cells.",
-    "Compute & Vision: Raspberry Pi 4 + Fan (~8,000 EGP) + USB Webcam (~450 EGP).",
-    "Mobility & Drivers: 6× JGA25-370 (~1.2k–1.8k) + 2× BTS7960 (~950) + Wheels (~500).",
-    "Sensors & Payload: 4× VL53L0X + TCA9548A (~1,830) + MPU6050 (~150) + Pan-Tilt (~300).",
-    "Fabrication & Power: 3 mm MDF/Acrylic + PETG (~550) + BMS/Bucks/E-Stop (~610).",
-], header_bg=C_DARK)
 
-add_card(s6, 10.2, 2.25, 8.9, 7.6, "Verified Pre-Hardware Evidence (Passing Now)", [
-    "Backend & SQLite Sync (pytest): 1/1 passed (/api/health + per-table /api/sync).",
-    "ROS 2 Core FSM & CRC-16 (pytest): 3/3 passed (0x29B1 parity, 5 s cooldown, 500 ms timeout).",
-    "ESP32 Firmware Host Suite (g++ -Werror): Passed TEST-01, 03, 11, 12, 14.",
-    "React Operator HUD (vite build): Production bundle built cleanly (zero errors).",
-    "Live SIL E2E (Mosquitto + FastAPI + Mock Rover): Verified live MQTT & SQLite ingestion.",
-    "FreeCAD 26.3 CAD & Terrain Sim: V1–V4 passed + 36-frame continuous wave verified.",
-], header_bg=C_FOREST, body_bg=C_MINT)
-add_footer(s6, 6)
-
-prs.save(OUT_PPTX)
-print(f"Saved {OUT_PPTX} ({len(prs.slides)} slides)")
+if __name__ == "__main__":
+    main()

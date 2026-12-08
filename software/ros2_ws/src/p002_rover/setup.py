@@ -20,8 +20,10 @@ setup(
     entry_points={
         "console_scripts": [
             "esp32_bridge_node = p002_rover.esp32_bridge_node:main",
+            "vision_yolo_node = p002_rover.vision_yolo_node:main",
             "patrol_nav_node = p002_rover.nodes:main_patrol",
             "mission_fsm_node = p002_rover.nodes:main_fsm",
+            "mqtt_iot_bridge_node = p002_rover.mqtt_iot_bridge_node:main",
         ],
     },
 )

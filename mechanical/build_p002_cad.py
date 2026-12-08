@@ -81,7 +81,7 @@ for dx in (-29.0, 29.0):
 for cy in (-65.0, 65.0):
     for dx in (-22.5, 22.5):
         for dy in (-22.5, 22.5):
-            cutouts.append(make_hole(45.0 + dx, cy + dy, DECK_Z, 1.65, DECK_T + 2.0))
+            cutouts.append(make_hole(75.0 + dx, cy + dy, DECK_Z, 1.65, DECK_T + 2.0))
 cutouts.append(make_hole(-112.0, 0.0, DECK_Z, 11.25, DECK_T + 2.0))
 for dx in (-14.0, 14.0):
     for dy in (-14.0, 14.0):
@@ -174,8 +174,8 @@ if os.path.exists(sg90_path):
     doc.addObject("Part::Feature", "Servo_Tilt_SG90").Shape = sg_tilt
 
 # 5. BTS7960 Drivers, E-Stop, 3S 18650 Pack & 4x VL53L0X ToF
-doc.addObject("Part::Feature", "BTS7960_Left").Shape = make_bts7960(45.0, 65.0, DECK_Z + DECK_T + 4.0)
-doc.addObject("Part::Feature", "BTS7960_Right").Shape = make_bts7960(45.0, -65.0, DECK_Z + DECK_T + 4.0)
+doc.addObject("Part::Feature", "BTS7960_Left").Shape = make_bts7960(75.0, 65.0, DECK_Z + DECK_T + 4.0)
+doc.addObject("Part::Feature", "BTS7960_Right").Shape = make_bts7960(75.0, -65.0, DECK_Z + DECK_T + 4.0)
 
 estop = Part.makeCylinder(15.0, 26.0, App.Vector(-112.0, 0.0, DECK_Z + DECK_T), App.Vector(0, 0, 1))
 doc.addObject("Part::Feature", "EStop_Button").Shape = estop

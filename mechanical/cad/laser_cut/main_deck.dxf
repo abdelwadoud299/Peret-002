@@ -1,5 +1,5 @@
 999
-FreeCAD v1.1 45040 (Git)
+FreeCAD v26.3 20261203 (Git shallow)
   0
 SECTION
   2
@@ -27,10 +27,6 @@ STANDARD
   9
 $DIMTXSTY
   7
-STANDARD
-  9
-$CMLSTYLE
-  2
 STANDARD
   9
 $LUNITS

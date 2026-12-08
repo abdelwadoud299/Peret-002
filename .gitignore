@@ -31,10 +31,11 @@ dist/
 .env
 .env.local
 
-# CAD Backups
+# CAD Backups & Large Downloaded Component STEPs (use fetch_components.sh)
 *.FCBak
 *.FCStd1
 *.FCStd2
+mechanical/components/*.step
 
 # SQLite / Runtime Logs
 *.db

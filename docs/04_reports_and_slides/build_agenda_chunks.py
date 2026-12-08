@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Builds clean, minimal-text, professor-ready Agenda-Chunk slide decks for PERET-002:
-  - P002_Mechanical_Chunk.pptx (4 focused slides)
+  - P002_Mechanical_Chunk.pptx (3 focused slides)
   - P002_UI_Software_Chunk.pptx (5 focused slides)
 Matches the team deck's 20.0" x 11.25" widescreen dimensions and Agri-Green palette.
 """
@@ -160,7 +160,7 @@ def build_mechanical_chunk():
     # M1: DWG-01 Engineering Drawing
     s1 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s1)
-    add_header(s1, "6WD Rocker-Bogie — Engineering Drawing (DWG-01)", "MECHANICAL  1 / 4")
+    add_header(s1, "6WD Rocker-Bogie — Engineering Drawing (DWG-01)", "MECHANICAL  1 / 3")
     add_contained_picture(s1, CAD_VIEWS / "p002_dwg01_blueprint.png", 0.65, 1.38, 18.70, 7.85, pad=0.05)
     for idx, (t, sub) in enumerate([
         ("3 mm MDF / Acrylic", "Laser-cut enclosure & links"),
@@ -168,12 +168,12 @@ def build_mechanical_chunk():
         ("372 × 385 mm", "Outer track × length"),
     ]):
         add_short_tag(s1, 0.65 + idx * 6.32, 9.42, 6.06, 1.08, t, sub)
-    add_footer(s1, 1, 4, "Mechanical Design")
+    add_footer(s1, 1, 3, "Mechanical Design")
 
     # M2: Subsystem Layout & Integration
     s2 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s2)
-    add_header(s2, "Subsystem Layout & Sensor Integration", "MECHANICAL  2 / 4")
+    add_header(s2, "Subsystem Layout & Sensor Integration", "MECHANICAL  2 / 3")
     add_box(s2, 0.65, 1.50, 13.40, 8.95, fill_color=C_WHITE, border_color=C_LINE)
     add_contained_picture(s2, CAD_VIEWS / "p002_labeled_architecture.png", 0.65, 1.50, 13.40, 8.95, pad=0.14)
     for idx, (t, sub, bg) in enumerate([
@@ -183,56 +183,17 @@ def build_mechanical_chunk():
         ("Internal Enclosure", "ESP32 + 2× BTS7960 + 3S 18650", C_WHITE),
     ]):
         add_short_tag(s2, 14.35, 1.50 + idx * 2.30, 5.00, 2.05, t, sub, fill_color=bg)
-    add_footer(s2, 2, 4, "Mechanical Design")
+    add_footer(s2, 2, 3, "Mechanical Design")
 
-    # M3: CAD Geometry & Packaging Checks
+    # M3: Uneven-Terrain Kinematics
     s3 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s3)
-    add_header(s3, "CAD Geometry & Automated Packaging Checks", "MECHANICAL  3 / 4")
-    add_box(s3, 0.65, 1.50, 18.70, 6.55, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s3, CAD_DIR / "p002_cad_preview.png", 0.65, 1.50, 18.70, 6.55, pad=0.12)
-    for idx, (code, title) in enumerate([
-        ("V1  PASS", "0.000 mm³ internal overlap"),
-        ("V2  PASS", "60° camera FOV unobstructed"),
-        ("V3  PASS", "±15° sweep (>20 mm clear)"),
-        ("V4  PASS", "6 DXFs + 8 watertight STLs"),
-    ]):
-        cx = 0.65 + idx * 4.74
-        add_box(s3, cx, 8.35, 4.48, 2.05, fill_color=C_WHITE, border_color=C_SAGE)
-        pill = s3.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(cx + 0.25), Inches(8.60), Inches(1.45), Inches(0.42))
-        pill.fill.solid()
-        pill.fill.fore_color.rgb = C_PASS_BG
-        pill.line.fill.background()
-        ptf = pill.text_frame
-        ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
-        pp = ptf.paragraphs[0]
-        pp.text = code
-        pp.alignment = PP_ALIGN.CENTER
-        pp.font.name = "Calibri"
-        pp.font.size = Pt(15)
-        pp.font.bold = True
-        pp.font.color.rgb = C_PASS_TXT
+    add_header(s3, "Uneven-Terrain Kinematics (50 mm Step Test)", "MECHANICAL  3 / 3")
+    add_box(s3, 0.65, 1.50, 12.60, 8.95, fill_color=C_WHITE, border_color=C_LINE)
+    add_contained_picture(s3, CAD_VIEWS / "p002_terrain_sim.gif", 0.65, 1.50, 12.60, 8.95, pad=0.14)
 
-        tb = s3.shapes.add_textbox(Inches(cx + 0.25), Inches(9.22), Inches(3.98), Inches(0.95))
-        tf = tb.text_frame
-        tf.word_wrap = True
-        p = tf.paragraphs[0]
-        p.text = title
-        p.font.name = "Calibri"
-        p.font.size = Pt(19)
-        p.font.bold = True
-        p.font.color.rgb = C_DARK
-    add_footer(s3, 3, 4, "Mechanical Design")
-
-    # M4: Uneven-Terrain Kinematics
-    s4 = prs.slides.add_slide(prs.slide_layouts[6])
-    set_bg(s4)
-    add_header(s4, "Uneven-Terrain Kinematics (50 mm Step Test)", "MECHANICAL  4 / 4")
-    add_box(s4, 0.65, 1.50, 12.60, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s4, CAD_VIEWS / "p002_terrain_sim.gif", 0.65, 1.50, 12.60, 8.95, pad=0.14)
-
-    add_box(s4, 13.55, 1.50, 5.80, 4.65, fill_color=C_FOREST, border_color=None)
-    tb = s4.shapes.add_textbox(Inches(13.85), Inches(2.05), Inches(5.20), Inches(3.60))
+    add_box(s3, 13.55, 1.50, 5.80, 4.65, fill_color=C_FOREST, border_color=None)
+    tb = s3.shapes.add_textbox(Inches(13.85), Inches(2.05), Inches(5.20), Inches(3.60))
     tf = tb.text_frame
     tf.word_wrap = True
     p0 = tf.paragraphs[0]
@@ -259,9 +220,9 @@ def build_mechanical_chunk():
     p2.font.bold = True
     p2.font.color.rgb = C_MINT
 
-    add_short_tag(s4, 13.55, 6.45, 5.80, 1.85, "Differential Pitch Bar", "Equalizes left/right rocker angles", C_MINT)
-    add_short_tag(s4, 13.55, 8.60, 5.80, 1.85, "Stable Camera Horizon", "Keeps weed detection aligned", C_WHITE)
-    add_footer(s4, 4, 4, "Mechanical Design")
+    add_short_tag(s3, 13.55, 6.45, 5.80, 1.85, "Differential Pitch Bar", "Equalizes left/right rocker angles", C_MINT)
+    add_short_tag(s3, 13.55, 8.60, 5.80, 1.85, "Stable Camera Horizon", "Keeps weed detection aligned", C_WHITE)
+    add_footer(s3, 3, 3, "Mechanical Design")
 
     prs.save(str(OUT_MECH))
     print(f"Saved {OUT_MECH} ({OUT_MECH.stat().st_size:,} bytes)")

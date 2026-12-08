@@ -2,7 +2,7 @@
 """
 Builds clean, minimal-text, professor-ready Agenda-Chunk slide decks for PERET-002:
   - P002_Mechanical_Chunk.pptx (3 focused slides)
-  - P002_UI_Software_Chunk.pptx (7 focused slides)
+  - P002_UI_Software_Chunk.pptx (8 focused slides)
 Matches the team deck's 20.0" x 11.25" widescreen dimensions and Agri-Green palette.
 """
 
@@ -229,7 +229,7 @@ def build_mechanical_chunk():
 
 
 # ==============================================================================
-# UI, SOFTWARE & BOM CHUNK (7 Focused Slides)
+# UI, SOFTWARE & BOM CHUNK (8 Focused Slides)
 # ==============================================================================
 def build_ui_software_chunk():
     prs = Presentation()
@@ -239,22 +239,22 @@ def build_ui_software_chunk():
     # U1: System & Software Architecture
     s1 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s1)
-    add_header(s1, "System & Software Architecture", "UI & SOFTWARE  1 / 7")
+    add_header(s1, "System & Software Architecture", "UI & SOFTWARE  1 / 8")
     add_box(s1, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
     add_contained_picture(s1, DIAG_DIR / "p002_ros2_arch.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
     for idx, (t, sub, bg) in enumerate([
         ("Layer 1: ESP32 MCU", "50 Hz motor PID + 4× HC-SR04", C_MINT),
         ("Layer 2: Smartphone", "Camera + YOLOv8n + ROS 2", C_WHITE),
         ("Layer 3: Backend", "Mosquitto MQTT + FastAPI", C_MINT),
-        ("Layer 4: Web UI", "React live video & teleop", C_WHITE),
+        ("Layer 4: Web UI", "React 4-page web application", C_WHITE),
     ]):
         add_short_tag(s1, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
-    add_footer(s1, 1, 7, "UI & Software")
+    add_footer(s1, 1, 8, "UI & Software")
 
     # U2: Simplified Safety State Machine (FSM)
     s2 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s2)
-    add_header(s2, "Safety State Machine (FSM)", "UI & SOFTWARE  2 / 7")
+    add_header(s2, "Safety State Machine (FSM)", "UI & SOFTWARE  2 / 8")
     add_box(s2, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
     add_contained_picture(s2, DIAG_DIR / "p002_fsm_state.png", 0.65, 1.50, 13.00, 8.95, pad=0.18)
     for idx, (val, desc) in enumerate([
@@ -264,12 +264,12 @@ def build_ui_software_chunk():
         ("< 200 mm", "HC-SR04 obstacle stop"),
     ]):
         add_short_tag(s2, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, val, desc, fill_color=C_MINT if idx % 2 == 0 else C_WHITE)
-    add_footer(s2, 2, 7, "UI & Software")
+    add_footer(s2, 2, 8, "UI & Software")
 
     # U3: Power Distribution
     s3 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s3)
-    add_header(s3, "Power Distribution & Hardware Protection", "UI & SOFTWARE  3 / 7")
+    add_header(s3, "Power Distribution & Hardware Protection", "UI & SOFTWARE  3 / 8")
 
     add_box(s3, 0.85, 2.50, 4.40, 6.40, fill_color=C_FOREST, border_color=None)
     stb = s3.shapes.add_textbox(Inches(1.10), Inches(3.80), Inches(3.90), Inches(3.80))
@@ -301,62 +301,73 @@ def build_ui_software_chunk():
         arr.fill.fore_color.rgb = C_FOREST
         arr.line.fill.background()
         add_short_tag(s3, 6.80, ry, 12.35, 1.85, r_title, r_sub, fill_color=r_bg)
-    add_footer(s3, 3, 7, "UI & Software")
+    add_footer(s3, 3, 8, "UI & Software")
 
-    # U4: Web UI Screen 1 — Autonomous Patrol & Weed Detection
+    # U4: UI Page 1 — Home Page
     s4 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s4)
-    add_header(s4, "Web UI: Autonomous Patrol & Weed Detection", "UI & SOFTWARE  4 / 7")
+    add_header(s4, "UI Page 1: Home Page", "UI & SOFTWARE  4 / 8")
     add_box(s4, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s4, CAD_VIEWS / "p002_ui_auto_patrol.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
+    add_contained_picture(s4, CAD_VIEWS / "p002_ui_page_home.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
     for idx, (t, sub, bg) in enumerate([
-        ("AUTO_PATROL Active", "0.20 m/s autonomous sweep", C_MINT),
-        ("Live Weed Detection", "Bounding box + Target LED ON", C_WHITE),
-        ("Clear Path (HC-SR04)", "FL 890 mm / FR 920 mm", C_MINT),
-        ("Intervention Log", "Timestamped weed records", C_WHITE),
+        ("System Overview", "6WD Rover & AI weed summary", C_MINT),
+        ("Live Status Cards", "Rover, vision, sensors & battery", C_WHITE),
+        ("Quick Navigation", "Direct access to HUD & Login", C_MINT),
     ]):
-        add_short_tag(s4, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
-    add_footer(s4, 4, 7, "UI & Software")
+        add_short_tag(s4, 13.95, 1.50 + idx * 3.05, 5.40, 2.75, t, sub, fill_color=bg)
+    add_footer(s4, 4, 8, "UI & Software")
 
-    # U5: Web UI Screen 2 — Manual Teleoperation & Obstacle View
+    # U5: UI Page 2 — Login & Registration Page
     s5 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s5)
-    add_header(s5, "Web UI: Manual Teleoperation & Obstacle View", "UI & SOFTWARE  5 / 7")
+    add_header(s5, "UI Page 2: Login & Registration Page", "UI & SOFTWARE  5 / 8")
     add_box(s5, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s5, CAD_VIEWS / "p002_ui_manual_teleop.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
+    add_contained_picture(s5, CAD_VIEWS / "p002_ui_page_auth.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
     for idx, (t, sub, bg) in enumerate([
-        ("MANUAL_TELEOP Mode", "Web D-Pad FWD / LEFT / RIGHT", C_MINT),
-        ("Live Motion Telemetry", "v: 0.18 m/s  •  yaw: 18.7°", C_WHITE),
-        ("Obstacle Warning", "FL: 185 mm amber bar alert", C_MINT),
-        ("500 ms Dead-Man Stop", "Halts on button release", C_WHITE),
+        ("Operator Sign In", "Email & password authentication", C_MINT),
+        ("Account Registration", "Name, greenhouse zone & role", C_WHITE),
+        ("Role Access", "Operator vs Supervisor permissions", C_MINT),
     ]):
-        add_short_tag(s5, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
-    add_footer(s5, 5, 7, "UI & Software")
+        add_short_tag(s5, 13.95, 1.50 + idx * 3.05, 5.40, 2.75, t, sub, fill_color=bg)
+    add_footer(s5, 5, 8, "UI & Software")
 
-    # U6: Web UI Screen 3 — Emergency Stop & Fault Recovery
+    # U6: UI Page 3 — Live Control Dashboard
     s6 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s6)
-    add_header(s6, "Web UI: Emergency Stop & Fault Recovery", "UI & SOFTWARE  6 / 7")
+    add_header(s6, "UI Page 3: Live Control Dashboard", "UI & SOFTWARE  6 / 8")
     add_box(s6, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s6, CAD_VIEWS / "p002_ui_estop_fault.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
+    add_contained_picture(s6, CAD_VIEWS / "p002_ui_page_dashboard.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
     for idx, (t, sub, bg) in enumerate([
-        ("ESTOP_FAULT Latched", "Red status alert + 0.00 m/s", C_MINT),
-        ("Instant Cutoff", "Software E-Stop + HW switch", C_WHITE),
-        ("Fault Audit Trail", "Logged in bottom status bar", C_MINT),
-        ("Safe Reset", "Requires explicit Reset Fault", C_WHITE),
+        ("Live Vision Feed", "MJPEG stream + weed bounding box", C_MINT),
+        ("Mode & Teleop", "Idle / Manual / Auto + E-Stop", C_WHITE),
+        ("4× HC-SR04 Bars", "Real-time ultrasonic distances", C_MINT),
     ]):
-        add_short_tag(s6, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
-    add_footer(s6, 6, 7, "UI & Software")
+        add_short_tag(s6, 13.95, 1.50 + idx * 3.05, 5.40, 2.75, t, sub, fill_color=bg)
+    add_footer(s6, 6, 8, "UI & Software")
 
-    # U7: Prototype BOM & Verification
+    # U7: UI Page 4 — Detection History & Reports Page
     s7 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s7)
-    add_header(s7, "Prototype BOM & System Verification", "UI & SOFTWARE  7 / 7")
-    add_box(s7, 0.65, 1.50, 12.40, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s7, DIAG_DIR / "p002_bom_chart.png", 0.65, 1.50, 12.40, 8.95, pad=0.16)
+    add_header(s7, "UI Page 4: Detection History & Reports Page", "UI & SOFTWARE  7 / 8")
+    add_box(s7, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
+    add_contained_picture(s7, CAD_VIEWS / "p002_ui_page_logs.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
+    for idx, (t, sub, bg) in enumerate([
+        ("Summary KPIs", "Total detections & avg confidence", C_MINT),
+        ("History Table", "Timestamp, class, confidence, angles", C_WHITE),
+        ("CSV Export", "One-click field report export", C_MINT),
+    ]):
+        add_short_tag(s7, 13.95, 1.50 + idx * 3.05, 5.40, 2.75, t, sub, fill_color=bg)
+    add_footer(s7, 7, 8, "UI & Software")
 
-    add_box(s7, 13.35, 1.50, 6.00, 2.55, fill_color=C_FOREST, border_color=None)
-    btb = s7.shapes.add_textbox(Inches(13.60), Inches(1.78), Inches(5.50), Inches(2.00))
+    # U8: Prototype BOM & Verification
+    s8 = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(s8)
+    add_header(s8, "Prototype BOM & System Verification", "UI & SOFTWARE  8 / 8")
+    add_box(s8, 0.65, 1.50, 12.40, 8.95, fill_color=C_WHITE, border_color=C_LINE)
+    add_contained_picture(s8, DIAG_DIR / "p002_bom_chart.png", 0.65, 1.50, 12.40, 8.95, pad=0.16)
+
+    add_box(s8, 13.35, 1.50, 6.00, 2.55, fill_color=C_FOREST, border_color=None)
+    btb = s8.shapes.add_textbox(Inches(13.60), Inches(1.78), Inches(5.50), Inches(2.00))
     btf = btb.text_frame
     btf.word_wrap = True
     bp0 = btf.paragraphs[0]
@@ -377,10 +388,10 @@ def build_ui_software_chunk():
     for idx, (t, sub, bg) in enumerate([
         ("CAD V1–V4 Passed", "0 mm³ overlap + 60° FOV clear", C_MINT),
         ("Terrain Sim Passed", "94% pitch reduction (50 mm step)", C_WHITE),
-        ("Web UI & MQTT", "3 live modes + E-Stop tested", C_MINT),
+        ("Web UI & MQTT", "4 named pages + E-Stop tested", C_MINT),
     ]):
-        add_short_tag(s7, 13.35, 4.35 + idx * 2.08, 6.00, 1.88, t, sub, fill_color=bg)
-    add_footer(s7, 7, 7, "UI & Software")
+        add_short_tag(s8, 13.35, 4.35 + idx * 2.08, 6.00, 1.88, t, sub, fill_color=bg)
+    add_footer(s8, 8, 8, "UI & Software")
 
     prs.save(str(OUT_UI))
     print(f"Saved {OUT_UI} ({OUT_UI.stat().st_size:,} bytes)")

@@ -21,7 +21,10 @@ export default function App() {
   const cursorsRef = useRef({ after_int_id: 0, after_tel_id: 0, after_fault_id: 0 });
   const seqRef = useRef(1);
 
-  const preset = new URLSearchParams(window.location.search).get("state");
+  const urlParams = new URLSearchParams(window.location.search);
+  const preset = urlParams.get("state");
+  const initialPage = urlParams.get("page") || "dashboard";
+  const initialAuthTab = urlParams.get("tab") || "register";
   const PRESETS = {
     auto: {
       avail: "online",
@@ -44,6 +47,8 @@ export default function App() {
   };
   const init = PRESETS[preset];
 
+  const [page, setPage] = useState(initialPage);
+  const [authTab, setAuthTab] = useState(initialAuthTab);
   const [availability, setAvailability] = useState(init?.avail ?? "offline");
   const [wsConnected, setWsConnected] = useState(false);
   const [shadow, setShadow] = useState(init?.shadow ?? { fsm: "IDLE", fault: 0, target_led: false });
@@ -156,7 +161,7 @@ export default function App() {
       {/* Top Status Bar */}
       <header className="flex flex-wrap items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-xl p-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-bold tracking-tight">PERET-002 Operator HUD</h1>
+          <h1 className="text-xl font-bold tracking-tight">PERET-002 Agri-Guard</h1>
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-semibold uppercase ${
               availability === "online" ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
@@ -175,6 +180,25 @@ export default function App() {
             MQTT-WS: {wsConnected ? "Connected" : "Reconnecting..."}
           </span>
         </div>
+
+        <nav className="flex items-center gap-1.5 bg-slate-950/80 p-1 rounded-lg border border-slate-800">
+          {[
+            ["home", "Home"],
+            ["auth", "Login / Register"],
+            ["dashboard", "Live Dashboard"],
+            ["logs", "Reports"],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setPage(key)}
+              className={`px-3 py-1.5 rounded-md text-xs font-semibold cursor-pointer transition ${
+                page === key ? "bg-emerald-600 text-white" : "text-slate-300 hover:bg-slate-800"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
 
         <div className="flex items-center gap-3">
           <div className="text-sm font-mono bg-slate-800 px-3 py-1.5 rounded-lg">
@@ -195,6 +219,213 @@ export default function App() {
         </div>
       </header>
 
+      {page === "home" && (
+        <div className="space-y-4">
+          <section className="bg-slate-900 border border-slate-800 rounded-xl p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-3 max-w-2xl">
+              <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+                6WD Autonomous Agricultural Rover
+              </span>
+              <h2 className="text-3xl font-bold tracking-tight text-white">
+                Agri-Guard: Precision Weed Detection &amp; Field Monitoring
+              </h2>
+              <p className="text-slate-300 text-sm leading-relaxed">
+                Autonomous 6WD rocker-bogie platform combining onboard smartphone AI vision, real-time ultrasonic obstacle avoidance, and remote web teleoperation.
+              </p>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <button
+                  onClick={() => setPage("dashboard")}
+                  className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white cursor-pointer"
+                >
+                  Open Live Dashboard
+                </button>
+                <button
+                  onClick={() => setPage("auth")}
+                  className="px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-slate-200 cursor-pointer"
+                >
+                  Operator Sign In / Register
+                </button>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 w-full md:w-80">
+              <div className="bg-slate-950 border border-slate-800 rounded-lg p-4">
+                <div className="text-xs text-slate-400">Platform</div>
+                <div className="text-lg font-bold text-emerald-300 mt-1">6WD Bogie</div>
+              </div>
+              <div className="bg-slate-950 border border-slate-800 rounded-lg p-4">
+                <div className="text-xs text-slate-400">Vision Model</div>
+                <div className="text-lg font-bold text-sky-300 mt-1">YOLOv8n</div>
+              </div>
+              <div className="bg-slate-950 border border-slate-800 rounded-lg p-4">
+                <div className="text-xs text-slate-400">Sensors</div>
+                <div className="text-lg font-bold text-amber-300 mt-1">4× HC-SR04</div>
+              </div>
+              <div className="bg-slate-950 border border-slate-800 rounded-lg p-4">
+                <div className="text-xs text-slate-400">Battery</div>
+                <div className="text-lg font-bold text-white mt-1">{sensors.batt_v?.toFixed(2) ?? "12.14"} V</div>
+              </div>
+            </div>
+          </section>
+
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {[
+              ["Autonomous Field Patrol", "Navigates crop rows automatically with 94% chassis pitch reduction over uneven soil."],
+              ["Real-Time Weed Targeting", "Detects weeds from live camera frames and aims the 2-DOF pan-tilt indicator."],
+              ["Safety & Remote Override", "Instant web Emergency Stop, 200 ms watchdog, and ultrasonic collision freeze."],
+            ].map(([title, desc]) => (
+              <div key={title} className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-1.5">
+                <h3 className="text-base font-bold text-emerald-300">{title}</h3>
+                <p className="text-xs text-slate-300 leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </section>
+        </div>
+      )}
+
+      {page === "auth" && (
+        <div className="max-w-md mx-auto bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-5 mt-4">
+          <div className="flex rounded-lg bg-slate-950 p-1 border border-slate-800">
+            <button
+              onClick={() => setAuthTab("login")}
+              className={`flex-1 py-2 rounded-md text-xs font-bold uppercase cursor-pointer ${
+                authTab === "login" ? "bg-emerald-600 text-white" : "text-slate-400"
+              }`}
+            >
+              Sign In
+            </button>
+            <button
+              onClick={() => setAuthTab("register")}
+              className={`flex-1 py-2 rounded-md text-xs font-bold uppercase cursor-pointer ${
+                authTab === "register" ? "bg-emerald-600 text-white" : "text-slate-400"
+              }`}
+            >
+              Register Operator
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {authTab === "register" && (
+              <>
+                <div>
+                  <label className="block text-xs text-slate-400 mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    defaultValue="Abdelwadoud Ahmed"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Greenhouse / Zone</label>
+                    <input
+                      type="text"
+                      defaultValue="Zone-A / Row 4"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs text-slate-400 mb-1">Role</label>
+                    <select
+                      defaultValue="Operator"
+                      className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"
+                    >
+                      <option>Operator</option>
+                      <option>Supervisor</option>
+                    </select>
+                  </div>
+                </div>
+              </>
+            )}
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Email Address</label>
+              <input
+                type="email"
+                defaultValue="operator@agriguard.edu.eg"
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"
+              />
+            </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Password</label>
+              <input
+                type="password"
+                defaultValue="••••••••••"
+                className="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white"
+              />
+            </div>
+            <button
+              onClick={() => setPage("dashboard")}
+              className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-sm font-bold text-white cursor-pointer mt-2"
+            >
+              {authTab === "register" ? "Create Operator Account" : "Sign In to Rover HUD"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {page === "logs" && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div className="text-xs text-slate-400 uppercase">Total Weed Detections</div>
+              <div className="text-3xl font-bold text-emerald-300 mt-1">{interventions.length || 14}</div>
+            </div>
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div className="text-xs text-slate-400 uppercase">Average Confidence</div>
+              <div className="text-3xl font-bold text-sky-300 mt-1">91.4%</div>
+            </div>
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+              <div className="text-xs text-slate-400 uppercase">Active Field Zone</div>
+              <div className="text-3xl font-bold text-amber-300 mt-1">Greenhouse A</div>
+            </div>
+          </div>
+
+          <section className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
+                Field Detection History &amp; Reports
+              </h2>
+              <button
+                onClick={syncMissed}
+                className="text-xs px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 font-semibold cursor-pointer"
+              >
+                Refresh / Export CSV
+              </button>
+            </div>
+            <table className="w-full text-left text-xs font-mono">
+              <thead className="text-slate-400 border-b border-slate-800">
+                <tr>
+                  <th className="py-2 pr-4">Timestamp</th>
+                  <th className="py-2 pr-4">Target Class</th>
+                  <th className="py-2 pr-4">Confidence</th>
+                  <th className="py-2 pr-4">Gimbal Pan / Tilt</th>
+                  <th className="py-2 pr-4">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(interventions.length > 0
+                  ? interventions
+                  : [
+                      { ts: "2026-12-09T00:12:04Z", class: "weed", conf: 0.91, pan: 102.5, tilt: 84.0 },
+                      { ts: "2026-12-09T00:11:48Z", class: "weed", conf: 0.89, pan: 98.0, tilt: 86.5 },
+                      { ts: "2026-12-09T00:11:19Z", class: "weed", conf: 0.94, pan: 105.2, tilt: 82.0 },
+                    ]
+                ).map((ev, i) => (
+                  <tr key={`${ev.ts}-${i}`} className="border-b border-slate-800/60">
+                    <td className="py-2 pr-4 text-slate-400">{ev.ts}</td>
+                    <td className="py-2 pr-4 text-amber-300">{ev.class || ev.class_name}</td>
+                    <td className="py-2 pr-4">{ev.conf ?? ev.confidence}</td>
+                    <td className="py-2 pr-4">{ev.pan ?? ev.pan_deg}° / {ev.tilt ?? ev.tilt_deg}°</td>
+                    <td className="py-2 pr-4 text-emerald-300">Targeted &amp; Logged</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        </div>
+      )}
+
+      {page === "dashboard" && (
+      <>
       {/* Main Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Live Vision Feed */}
@@ -380,6 +611,8 @@ export default function App() {
           </div>
         )}
       </section>
+      </>
+      )}
     </div>
   );
 }

@@ -1,14 +1,14 @@
 # PERET-002 (`P002`) — Fastener & Manufacturing BOM
 
-## 1. Laser-Cut Parts (`4 mm` Acrylic or Birch Plywood)
-| File (`mechanical/cad/laser_cut/`) | Qty | Purpose |
-|---|---:|---|
-| `box_bottom.dxf` | 1 | Main electronics floor (Pi 4, ESP32, 2× BTS7960, 3S pack, MPU6050) |
-| `box_top_lid.dxf` | 1 | Sun/dust shield lid (Pi airflow grille, Ø22.5 mm E-Stop, Diff Tower mount) |
-| `box_front.dxf` & `box_rear.dxf` | 1 ea | End walls with `24 × 10 mm` wire grommet slots |
-| `box_left.dxf` & `box_right.dxf` | 1 ea | Side walls with `Ø5.2 mm` main pivot bores & motor cable slots |
+## 1. Laser-Cut Parts (`3 mm` Standard Cairo Stock)
+| File (`mechanical/cad/laser_cut/`) | Qty | Material (Locked) | Purpose |
+|---|---:|---|---|
+| `box_bottom.dxf` | 1 | `3 mm` MDF / Plywood | Main electronics floor (Pi 4, ESP32, 2× BTS7960, 3S pack, MPU6050) |
+| `box_top_lid.dxf` | 1 | `3 mm` Smoked/Clear Acrylic | Sun/dust shield lid (Pi airflow grille, Ø22.5 mm E-Stop, Diff Tower mount) |
+| `box_front.dxf` & `box_rear.dxf` | 1 ea | `3 mm` MDF / Plywood | End walls with `24 × 10 mm` wire grommet slots |
+| `box_left.dxf` & `box_right.dxf` | 1 ea | `3 mm` MDF / Plywood | Side walls with `Ø5.2 mm` main pivot bores & motor cable slots |
 
-## 2. 3D-Printed Parts (`PLA+` or `PETG`, 40% infill, `mechanical/cad/print_stl/`)
+## 2. 3D-Printed Parts (`PETG` preferred or `PLA+`, 40% gyroid infill, 4 walls)
 | File | Qty | Notes |
 |---|---:|---|
 | `rocker_arm.stl` | 2 | Left & Right (with `Ø22 mm` `608ZZ` bore) |

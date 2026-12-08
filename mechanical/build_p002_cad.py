@@ -69,8 +69,8 @@ def make_hole_z(x: float, y: float, z: float, r: float, h: float) -> Part.Shape:
 
 doc = App.newDocument("PERET_002_Manufacturing")
 
-# --- Box & Suspension Constants ---
-T = 4.0
+# --- Box & Suspension Constants (3 mm Cairo standard stock) ---
+T = 3.0
 BOX_L, BOX_W, BOX_H = 280.0, 190.0, 74.0
 BOX_Z0 = 105.0              # Belly clearance = 105 mm
 Z_BOT_TOP = BOX_Z0 + T      # 109 mm

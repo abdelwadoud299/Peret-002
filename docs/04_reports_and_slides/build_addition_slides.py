@@ -17,6 +17,8 @@ BASE_DIR = Path(__file__).resolve().parent
 CAD_DIR = BASE_DIR / "cad_views"
 DIAG_DIR = BASE_DIR / "diagrams"
 OUT_PPTX = BASE_DIR / "P002_Addition_Slides.pptx"
+TEAM_PPTX = Path("/home/abdelwadoud/Downloads/Autonomous_Rover_Presentation_Formatted (1).pptx")
+OUT_MERGED = BASE_DIR / "Autonomous_Rover_Presentation_Merged.pptx"
 
 # Agri-Green Palette
 C_FOREST = RGBColor(0x19, 0x42, 0x09)
@@ -88,26 +90,31 @@ def add_header(slide, title_text, placement_badge):
     line.line.fill.background()
 
 
-def add_footer(slide, slide_num, total=6):
+def add_footer(slide, slide_num, total=6, merged=False):
     tb = slide.shapes.add_textbox(Inches(0.65), Inches(10.68), Inches(14.0), Inches(0.4))
     tf = tb.text_frame
     tf.margin_left = tf.margin_top = 0
     p = tf.paragraphs[0]
-    p.text = "PERET-002  |  Agri-Guard 6WD Autonomous Rover  —  Team Addition Pack"
+    p.text = (
+        "PERET-002  |  Agri-Guard 6WD Autonomous Rover"
+        if merged
+        else "PERET-002  |  Agri-Guard 6WD Autonomous Rover  —  Team Addition Pack"
+    )
     p.font.name = "Calibri"
     p.font.size = Pt(13)
     p.font.color.rgb = C_MUTED
 
-    nb = slide.shapes.add_textbox(Inches(17.5), Inches(10.68), Inches(1.85), Inches(0.4))
-    ntf = nb.text_frame
-    ntf.margin_right = ntf.margin_top = 0
-    np = ntf.paragraphs[0]
-    np.text = f"{slide_num} / {total}"
-    np.alignment = PP_ALIGN.RIGHT
-    np.font.name = "Calibri"
-    np.font.size = Pt(13)
-    np.font.bold = True
-    np.font.color.rgb = C_FOREST
+    if not merged:
+        nb = slide.shapes.add_textbox(Inches(17.5), Inches(10.68), Inches(1.85), Inches(0.4))
+        ntf = nb.text_frame
+        ntf.margin_right = ntf.margin_top = 0
+        np = ntf.paragraphs[0]
+        np.text = f"{slide_num} / {total}"
+        np.alignment = PP_ALIGN.RIGHT
+        np.font.name = "Calibri"
+        np.font.size = Pt(13)
+        np.font.bold = True
+        np.font.color.rgb = C_FOREST
 
 
 def add_card(slide, left, top, width, height, fill_color=C_WHITE, border_color=C_SAGE, radius=0.04):
@@ -161,10 +168,14 @@ def add_caption_bar(slide, left, top, width, text, bg_color=C_MINT, txt_color=C_
 # ==============================================================================
 # SLIDE 1: 4-Layer IoT & ROS 2 Software Architecture
 # ==============================================================================
-def build_slide_1(prs):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+def build_slide_1(prs, layout_idx=6, merged=False):
+    slide = prs.slides.add_slide(prs.slide_layouts[layout_idx])
     set_bg(slide)
-    add_header(slide, "4-Layer IoT & ROS 2 Software Architecture", "INSERT AFTER SLIDE 4")
+    add_header(
+        slide,
+        "4-Layer IoT & ROS 2 Software Architecture",
+        "SOFTWARE & IOT" if merged else "INSERT AFTER SLIDE 4",
+    )
 
     # Left: PlantUML 4-Layer Architecture Diagram (67% width)
     add_card(slide, 0.65, 1.55, 12.45, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
@@ -181,7 +192,7 @@ def build_slide_1(prs):
         ),
         (
             "L3  |  ROS 2 Humble",
-            "Jetson Orin Nano / Pi 4B",
+            "Raspberry Pi 4B (4GB)",
             "YOLOv8n @ 320 px Weed Detection\nNav2 + Visual Servoing Loop\n200 ms Command Watchdog",
             C_WHITE,
         ),
@@ -224,16 +235,20 @@ def build_slide_1(prs):
             pl.font.color.rgb = C_DARK
             pl.space_after = Pt(3)
 
-    add_footer(slide, 1)
+    add_footer(slide, 1, merged=merged)
 
 
 # ==============================================================================
 # SLIDE 2: Power Distribution & Safety FSM
 # ==============================================================================
-def build_slide_2(prs):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+def build_slide_2(prs, layout_idx=6, merged=False):
+    slide = prs.slides.add_slide(prs.slide_layouts[layout_idx])
     set_bg(slide)
-    add_header(slide, "Power Distribution & Safety State Machine", "INSERT AFTER SLIDE 6")
+    add_header(
+        slide,
+        "Power Distribution & Safety State Machine",
+        "POWER & SAFETY" if merged else "INSERT AFTER SLIDE 6",
+    )
 
     # Left: PlantUML FSM State Diagram
     add_card(slide, 0.65, 1.55, 10.65, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
@@ -274,7 +289,7 @@ def build_slide_2(prs):
     rails = [
         ("11.1V Direct", "2x BTS7960 -> 6WD Motors", C_MINT),
         ("5V / 3A UBEC #1", "ESP32 + 2-DOF Servos", C_BG),
-        ("5V / 3A UBEC #2", "Pi 4B / Jetson (Isolated)", C_MINT),
+        ("5V / 3A UBEC #2", "Raspberry Pi 4B (Isolated)", C_MINT),
     ]
     for idx, (r_title, r_sub, r_bg) in enumerate(rails):
         ry = 2.35 + idx * 1.12
@@ -341,16 +356,20 @@ def build_slide_2(prs):
         p1.font.size = Pt(15)
         p1.font.color.rgb = C_MUTED
 
-    add_footer(slide, 2)
+    add_footer(slide, 2, merged=merged)
 
 
 # ==============================================================================
 # SLIDE 3: 6WD Rocker-Bogie Mechanical Architecture
 # ==============================================================================
-def build_slide_3(prs):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+def build_slide_3(prs, layout_idx=6, merged=False):
+    slide = prs.slides.add_slide(prs.slide_layouts[layout_idx])
     set_bg(slide)
-    add_header(slide, "6WD Rocker-Bogie Mechanical Architecture", "INSERT AFTER SLIDE 8")
+    add_header(
+        slide,
+        "6WD Rocker-Bogie Mechanical Architecture",
+        "MECHANICAL CAD" if merged else "INSERT AFTER SLIDE 8",
+    )
 
     # Left CAD Card: DWG-01 4-View Orthographic & Isometric
     add_card(slide, 0.65, 1.55, 9.20, 7.05, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
@@ -389,16 +408,20 @@ def build_slide_3(prs):
         p1.font.size = Pt(15)
         p1.font.color.rgb = C_DARK
 
-    add_footer(slide, 3)
+    add_footer(slide, 3, merged=merged)
 
 
 # ==============================================================================
 # SLIDE 4: Kinematic Terrain Verification (FreeCAD + Sim)
 # ==============================================================================
-def build_slide_4(prs):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+def build_slide_4(prs, layout_idx=6, merged=False):
+    slide = prs.slides.add_slide(prs.slide_layouts[layout_idx])
     set_bg(slide)
-    add_header(slide, "Kinematic Terrain Verification (FreeCAD + Sim)", "INSERT AFTER SLIDE 9")
+    add_header(
+        slide,
+        "Kinematic Terrain Verification (FreeCAD + Sim)",
+        "KINEMATICS & SIM" if merged else "INSERT AFTER SLIDE 9",
+    )
 
     # Left: Animated Terrain Traversal GIF
     add_card(slide, 0.65, 1.55, 11.20, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
@@ -490,16 +513,20 @@ def build_slide_4(prs):
         cp1.font.size = Pt(14)
         cp1.font.color.rgb = C_MUTED
 
-    add_footer(slide, 4)
+    add_footer(slide, 4, merged=merged)
 
 
 # ==============================================================================
 # SLIDE 5: Offline-First Field Telemetry & Operator HUD
 # ==============================================================================
-def build_slide_5(prs):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+def build_slide_5(prs, layout_idx=6, merged=False):
+    slide = prs.slides.add_slide(prs.slide_layouts[layout_idx])
     set_bg(slide)
-    add_header(slide, "Offline-First Field Telemetry & Operator HUD", "INSERT AFTER SLIDE 10")
+    add_header(
+        slide,
+        "Offline-First Field Telemetry & Operator HUD",
+        "TELEMETRY & HUD" if merged else "INSERT AFTER SLIDE 10",
+    )
 
     # Left: Live React Operator HUD Screenshot (65% width)
     add_card(slide, 0.65, 1.55, 12.20, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
@@ -561,21 +588,25 @@ def build_slide_5(prs):
         p2.font.size = Pt(16)
         p2.font.color.rgb = C_DARK
 
-    add_footer(slide, 5)
+    add_footer(slide, 5, merged=merged)
 
 
 # ==============================================================================
 # SLIDE 6: Cairo Prototype BOM & Verification Status
 # ==============================================================================
-def build_slide_6(prs):
-    slide = prs.slides.add_slide(prs.slide_layouts[6])
+def build_slide_6(prs, layout_idx=6, merged=False):
+    slide = prs.slides.add_slide(prs.slide_layouts[layout_idx])
     set_bg(slide)
-    add_header(slide, "Cairo Prototype BOM & Verification Status", "INSERT AFTER SLIDE 13")
+    add_header(
+        slide,
+        "Cairo Prototype BOM & Verification Status",
+        "BOM & VERIFICATION" if merged else "INSERT AFTER SLIDE 13",
+    )
 
     # Left: Horizontal BOM Cost Chart
     add_card(slide, 0.65, 1.55, 11.00, 8.85, fill_color=C_WHITE, border_color=C_SAGE, radius=0.03)
     add_contained_picture(slide, DIAG_DIR / "p002_bom_chart.png", 0.65, 1.55, 11.00, 8.35, pad=0.18)
-    add_caption_bar(slide, 0.85, 9.80, 10.60, "Cairo Retail BOM (~15,140 EGP)  —  Reuses Owned RPi 4B & ESP32")
+    add_caption_bar(slide, 0.85, 9.80, 10.60, "Total Prototype BOM: 15,865 EGP  —  100% Cairo Retail Estimate")
 
     # Right: 2x3 Verification Check Grid
     checks = [
@@ -627,23 +658,75 @@ def build_slide_6(prs):
         p1.font.size = Pt(15)
         p1.font.color.rgb = C_MUTED
 
-    add_footer(slide, 6)
+    add_footer(slide, 6, merged=merged)
 
 
-def main():
+def build_standalone():
     prs = Presentation()
     prs.slide_width = Inches(20.0)
     prs.slide_height = Inches(11.25)
 
-    build_slide_1(prs)
-    build_slide_2(prs)
-    build_slide_3(prs)
-    build_slide_4(prs)
-    build_slide_5(prs)
-    build_slide_6(prs)
+    build_slide_1(prs, layout_idx=6, merged=False)
+    build_slide_2(prs, layout_idx=6, merged=False)
+    build_slide_3(prs, layout_idx=6, merged=False)
+    build_slide_4(prs, layout_idx=6, merged=False)
+    build_slide_5(prs, layout_idx=6, merged=False)
+    build_slide_6(prs, layout_idx=6, merged=False)
 
     prs.save(str(OUT_PPTX))
     print(f"Saved {OUT_PPTX} ({OUT_PPTX.stat().st_size:,} bytes)")
+
+
+def build_merged():
+    if not TEAM_PPTX.exists():
+        print(f"Skipping merge: {TEAM_PPTX} not found")
+        return
+
+    prs = Presentation(str(TEAM_PPTX))
+    orig_count = len(prs.slides)  # 46
+
+    # Build the 6 new slides on DEFAULT (layout 11, 0 placeholders)
+    build_slide_1(prs, layout_idx=11, merged=True)  # index orig_count + 0
+    build_slide_2(prs, layout_idx=11, merged=True)  # index orig_count + 1
+    build_slide_3(prs, layout_idx=11, merged=True)  # index orig_count + 2
+    build_slide_4(prs, layout_idx=11, merged=True)  # index orig_count + 3
+    build_slide_5(prs, layout_idx=11, merged=True)  # index orig_count + 4
+    build_slide_6(prs, layout_idx=11, merged=True)  # index orig_count + 5
+
+    # Reorder sldIdLst to place each new slide at its logical section:
+    # - Slide 1 (4-Layer IoT & ROS 2) after team Slide 28 (idx 27)
+    # - Slides 3 & 4 (6WD Rocker-Bogie + Kinematics) after team Slide 34 (idx 33)
+    # - Slide 2 (Power Distribution & Safety FSM) after team Slide 40 (idx 39)
+    # - Slides 5 & 6 (Telemetry HUD + BOM/Verification) after team Slide 45 (idx 44), before Thank You (idx 45)
+    sldIdLst = prs.slides._sldIdLst
+    all_ids = list(sldIdLst)
+    orig_ids = all_ids[:orig_count]
+    new_ids = all_ids[orig_count:]  # [s1, s2, s3, s4, s5, s6]
+
+    ordered = (
+        orig_ids[:28]
+        + [new_ids[0]]
+        + orig_ids[28:34]
+        + [new_ids[2], new_ids[3]]
+        + orig_ids[34:40]
+        + [new_ids[1]]
+        + orig_ids[40:45]
+        + [new_ids[4], new_ids[5]]
+        + orig_ids[45:]
+    )
+
+    for el in list(sldIdLst):
+        sldIdLst.remove(el)
+    for el in ordered:
+        sldIdLst.append(el)
+
+    prs.save(str(OUT_MERGED))
+    print(f"Saved {OUT_MERGED} ({len(prs.slides)} slides, {OUT_MERGED.stat().st_size:,} bytes)")
+
+
+def main():
+    build_standalone()
+    build_merged()
 
 
 if __name__ == "__main__":

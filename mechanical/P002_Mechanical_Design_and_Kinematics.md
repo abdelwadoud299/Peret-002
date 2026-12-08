@@ -1,27 +1,25 @@
-# PERET-002 (`P002`) — Lightweight 6WD Rocker-Bogie Mechanical Design
+# PERET-002 (`P002`) — Finalized 6WD Rocker-Bogie Mechanical Design
 
-**Phase:** `G4` — Mechanical Rework  
-**Design Goal:** Downsize from the heavy `29.2 kg` v0.5 aluminum field rover to a **low-cost, laser-cut / 3D-printed `~3.5–4.2 kg` campus prototype** driven by 6× `JGA25-370` gearmotors (100–200 RPM) that can **turn 180° in place** on university tile floors without stalling.
-
----
-
-## 1. Key Mechanical Dimensions & Turning-Scrub Optimization
-- **Overall Footprint:** `380 mm` (L) × `390 mm` (W) × `230 mm` (H)
-- **Axle-to-Axle Wheelbase (`L_wb`):** `300 mm` (compact to minimize 6WD skid-steer lateral scrub)
-- **Track Width (`W_track`):** `340 mm` (`170 mm` half-track)
-- **Wheels:** `6× Ø85 mm × 32 mm` (narrow low-scrub profile; `R = 42.5 mm`)
-- **Belly Ground Clearance:** `75 mm`
-- **Frame Material:** `4 mm` laser-cut acrylic/plywood main deck + `M4` standoffs + 3D-printed PLA/PETG rocker-bogie joints & motor clamps
-
-### Turning-Torque Check (`m = 4.0 kg`, `μ_tile ≈ 0.35`)
-- Normal load per wheel: `N_w = (4.0 × 9.81) / 6 = 6.54 N`
-- Worst-case skid-steer scrub force per outer wheel: `F_scrub ≈ μ_tile × N_w = 2.29 N`
-- Required axle torque per motor: `T_w = F_scrub × 0.0425 m ≈ 0.10 N·m` (`~1.0 kg·cm`)
-- `JGA25-370` (150 RPM @ 12V) rated continuous torque is `~2.5–3.5 kg·cm` (`0.25–0.35 N·m`) → **2.5×+ safety factor** for smooth indoor 180° turns.
+**Phase:** `G4` — Mechanical Design (Locked & Verified in FreeCAD 26.3)  
+**Fabrication Baseline:** `3 mm` Cairo standard MDF/Plywood box + `3 mm` Smoked Acrylic lid + `PETG` / `PLA+` 3D-printed suspension & mounts (`M3` + `M8` `608ZZ` pivots).
 
 ---
 
-## 2. Subsystem Mounting Layout
-- **Center Electronics Bay:** 3S 18650 pack on bottom deck (low CoG), `2× BTS7960` + `ESP32` + dual bucks on middle shelf, **Raspberry Pi 4 (2GB) + fan** on top ventilated plate, **Main E-Stop button** on rear-top deck.
-- **Front Payload:** 2-DOF `SG90/MG90` pan-tilt bracket + Target LED/Buzzer + USB Webcam (`150 mm` forward view).
-- **4× `VL53L0X` ToF Mounts:** Front-Left (`fl`), Front-Right (`fr`), Rear-Left (`rl`), Rear-Right (`rr`) recessed `10 mm` inside bumper corners.
+## 1. Locked Envelope & Kinematics
+- **Enclosed Box (`5-Panel Tab-and-Slot`):** `280 mm` (L) × `190 mm` (W) × `74 mm` (H), **`105 mm` belly ground clearance**.
+- **Wheelbase & Track:** `300 mm` axle-to-axle (`±150 mm`) × `340 mm` track (`±170 mm`), `6× Ø85 mm × 32 mm` off-the-shelf RC rubber wheels.
+- **Suspension:** Articulated 6WD Rocker-Bogie with `608ZZ` bearings (`M8 × 45 mm` hex bolts + Nyloc locknuts) and top `Differential_Bar` on a bolted `Diff_Center_Tower` + `Tie_Rod_L/R` (`M3 × 16 mm`).
+- **Front Payload & Sensors:** `-25°` `USB_Webcam` mast (`z = 223 mm`), `2× SG90` Pan-Tilt nose gimbal (`z = 122..165 mm`), `4× VL53L0X` corner brackets (`FL, FR, RL, RR`), top-lid `Ø22.5 mm` E-Stop & Pi cooling grille.
+- **Internal Layout (`68 mm` headroom):** `Raspberry_Pi_4B`, `ESP32_WROOM_32`, `2× BTS7960`, `3S 18650` pack, `2× Buck` converters, `MPU6050`, and internal wire grommet slots.
+
+---
+
+## 2. Turning-Torque & Verification Summary
+- **Turning-Torque Check (`m ≈ 4.0 kg`, `μ_tile ≈ 0.35`):** Required axle torque `~0.10 N·m` (`~1.0 kg·cm`) per motor vs. `JGA25-370` rated `2.5–3.5 kg·cm` → **2.5×+ safety margin** for 180° turns.
+- **Automated FreeCAD Checks (`V1`–`V4`):**
+  - `V1`: `0.000 mm³` internal board-to-box overlap.
+  - `V2`: USB Webcam (`-25°`, `60°` FOV) unobstructed above gimbal & front wall.
+  - `V3`: `±15°` rocker-bogie articulation sweep clear (`>20 mm` to box).
+  - `V4`: `6×` laser-cut `.dxf` (`3 mm`) + `7×` watertight `.stl` exported.
+- **Continuous Asymmetric Wave Simulation (`simulation/p002_terrain_kinematics.csv`):**
+  - `36`-frame periodic wave (`λ = 360 mm`, `36 mm` amplitude, `180°` L/R phase offset) → **Peak Rocker Pitch: `5.78°`**, **Peak Body Pitch: `0.34°`** (differential bar keeps chassis/camera level).

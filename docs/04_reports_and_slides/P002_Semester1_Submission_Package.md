@@ -16,7 +16,8 @@
 | **Targeting & Safety Interlocks** | `docs/02_architecture_and_icd/P002_Hardware_Pinout_and_Serial_ICD.md`, `firmware/include/safety.h` | Ready |
 | **MQTT Schema, Backend & DB** | `docs/02_architecture_and_icd/P002_IoT_MQTT_Backend_and_UI_Spec.md`, `software/backend/` | Ready |
 | **React Dashboard & Testing Env** | `software/frontend/src/App.jsx`, `simulation/mock_rover.py`, `docs/03_verification_and_tests/P002_Verification_and_Test_Plan.md` | Ready |
-| **Chassis CAD & Power Distribution** | `mechanical/P002_Mechanical_Design_and_Kinematics.md`, `mechanical/cad/p002_chassis.step`, `hardware/P002_Wiring_and_Power_Guide.md` | Ready |
+| **Chassis CAD & Power Distribution** | `mechanical/P002_Mechanical_Design_and_Kinematics.md`, `mechanical/P002_Fastener_and_Manufacturing_BOM.md`, `mechanical/cad/p002_chassis.FCStd`, `mechanical/cad/laser_cut/*.dxf`, `hardware/P002_Wiring_and_Power_Guide.md` | Ready |
+| **CAD Renders & Terrain Sim** | `docs/04_reports_and_slides/cad_views/p002_labeled_architecture.png`, `p002_iso.png`, `p002_open_lid.png`, `p002_terrain_sim.gif/.mp4`, `simulation/p002_terrain_kinematics.csv` | Ready |
 
 ---
 
@@ -28,7 +29,8 @@
 | **ROS 2 FSM, Cooldown, Timeout & CRC** | `pytest -v` (`software/ros2_ws/src/p002_rover/test/test_ros2_core.py`) | **3 passed** (`0x29B1` parity, 5 s cooldown, 500 ms timeout, `RESET_FAULT`) |
 | **ESP32 Firmware Host Suite** | `g++ -std=c++17 -Wall -Wextra -Werror firmware/test/test_host.cpp` | **Passed** (`TEST-01`, `TEST-03`, `TEST-11`, `TEST-12`, `TEST-14`) |
 | **React Dashboard Build** | `npm run build` (`software/frontend/`) | **Built** (`vite build` in `1.78s`, zero errors) |
-| **FreeCAD 6WD Chassis B-Rep** | `freecadcmd mechanical/build_p002_cad.py` | **Min Wheel-to-Deck clearance: 54.00 mm**; STEP & STL exported |
+| **FreeCAD 6WD Chassis (`V1`–`V4`)** | `freecadcmd mechanical/build_p002_cad.py` | **V1–V4 Passed** (`0.000 mm³` overlap, `60°` FOV clear, `±15°` sweep clear, `6 DXF` + `7 watertight STL`) |
+| **Uneven-Terrain Kinematics Sim** | FreeCAD 26.3 + `ffmpeg` (`simulation/p002_terrain_kinematics.csv`) | **36 frames** (`5.78°` max rocker → `0.34°` max body pitch; `p002_terrain_sim.gif/.mp4`) |
 
 ---
 

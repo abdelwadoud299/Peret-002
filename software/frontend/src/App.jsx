@@ -272,7 +272,7 @@ export default function App() {
 
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
-              Motion & 4x VL53L0X ToF (mm)
+              Motion & 4x HC-SR04 Ultrasonic (mm)
             </h2>
             <div className="grid grid-cols-3 gap-2 text-xs font-mono bg-slate-950 p-2.5 rounded-lg">
               <div>v: {motion.v?.toFixed(2)} m/s</div>
@@ -310,7 +310,7 @@ export default function App() {
       <section className="bg-slate-900 border border-slate-800 rounded-xl p-4">
         <div className="flex items-center justify-between mb-2">
           <h2 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">
-            Intervention Log (SQLite Store-and-Forward + Live MQTT)
+            Detection & Intervention Log (Live MQTT)
           </h2>
           <button
             onClick={syncMissed}

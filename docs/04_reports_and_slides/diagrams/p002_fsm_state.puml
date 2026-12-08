@@ -22,13 +22,13 @@ IDLE --> AUTO_PATROL : UI Mode = AUTO
 MANUAL_TELEOP --> IDLE : UI Mode = IDLE
 AUTO_PATROL --> IDLE : UI Mode = IDLE
 
-AUTO_PATROL : Cruise 0.20 m/s\nToF <300mm -> 180 deg Turn
-MANUAL_TELEOP : React D-Pad /cmd/teleop\n500 ms Silence -> v=0
+AUTO_PATROL : Cruise 0.20 m/s\nHC-SR04 < 200mm -> 180 deg Turn
+MANUAL_TELEOP : Web D-Pad /cmd/teleop\n500 ms Silence -> v=0
 
 AUTO_PATROL --> TARGET_INTERVENE : YOLOv8n >= 0.55\n(5s Cooldown Clear)
 MANUAL_TELEOP --> TARGET_INTERVENE : Assist >= 0.55\n(5s Cooldown Clear)
 
-TARGET_INTERVENE : Halt Motors + Aim Pan-Tilt\nPulse LED/Buzzer (1.5 s) + Log SQLite
+TARGET_INTERVENE : Halt Motors + Aim Pan-Tilt\nPulse LED/Buzzer (1.5 s) + Log Detection
 
 TARGET_INTERVENE --> AUTO_PATROL : Dwell Done (prev = AUTO)
 TARGET_INTERVENE --> MANUAL_TELEOP : Dwell Done (prev = MANUAL)

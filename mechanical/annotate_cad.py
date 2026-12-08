@@ -33,9 +33,9 @@ labels = [
     ("6x Ø85mm Wheels", (492, 435), (330, 505), "#B7DCA3"),
     ("Diff Center Tower\n(Bolted to Lid)", (538, 250), (505, 50), "#9BC487"),
     ("Differential Bar\n(Pitch Equalizer)", (580, 200), (735, 58), "#F59E0B"),
-    ("USB Webcam\n(-25° Front Mast)", (595, 250), (860, 155), "#9BC487"),
+    ("Smartphone Cradle\n(-25° Front Mount)", (595, 250), (860, 155), "#9BC487"),
     ("Pan-Tilt Gimbal\n(2x SG90 + LED/Buzzer)", (595, 325), (865, 265), "#60A5FA"),
-    ("4x VL53L0X ToF\n(Corner Brackets)", (545, 375), (860, 375), "#C084FC"),
+    ("4x HC-SR04 Ultrasonic\n(Corner Brackets)", (545, 375), (860, 375), "#C084FC"),
     ("6x JGA25-370\nEncoder Gearmotors", (670, 355), (840, 475), "#B7DCA3"),
 ]
 
@@ -64,7 +64,7 @@ ax.set_title(
 ax.text(
     w * 0.5,
     h - 10,
-    "Inside Box: Raspberry Pi 4B + ESP32 WROOM-32 + 2x BTS7960 + 3S 18650 Pack + Dual 5V Bucks + Wire Channels",
+    "Inside Box: ESP32 WROOM-32 + 2x BTS7960 + 3S 18650 Pack + 5V/3A Buck + Wire Channels",
     color="#1E2E18",
     fontsize=8.5,
     fontweight="bold",

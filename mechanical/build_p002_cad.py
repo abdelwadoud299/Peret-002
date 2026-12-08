@@ -2,7 +2,7 @@
 
 Steps & Verifications:
   1. Enclosed 5-panel laser-cut box (tab-and-slot + wire slots) -> B-Rep overlap check
-  2. USB Webcam mast (-25 deg) + Pan-Tilt 2x SG90 + 4x VL53L0X -> 60 deg FOV sightline check
+  2. Angled (-25 deg) Smartphone Cradle + Pan-Tilt 2x SG90 + 4x HC-SR04 -> 60 deg FOV sightline check
   3. Bolted Rocker-Bogie (608ZZ + M5 + JGA25-370 face mounts) -> +/-15 deg articulation sweep
   4. DXF laser-cut plates + watertight STL exports + CoG / Mass check
 """
@@ -90,10 +90,7 @@ BOGIE_PIVOT_XZ = (-75.0, 82.0)
 # STEP 1: Enclosed 5-Panel Laser-Cut Box (Sun/Dust Shield + Wire Slots)
 # ==============================================================================
 bot = Part.makeBox(BOX_L, BOX_W, T, App.Vector(-BOX_L / 2, -BOX_W / 2, BOX_Z0))
-# Pi 4 (M2.5), BTS7960 (M3), ESP32 (M3) holes
-for dx in (-29.0, 29.0):
-    for dy in (-24.5, 24.5):
-        bot = bot.cut(make_hole_z(2.5 + dx, dy, BOX_Z0, 1.45, T + 2.0))
+# BTS7960 (M3) & ESP32 (M3) mounting holes
 for cy in (-55.0, 55.0):
     for dx in (-22.5, 22.5):
         for dy in (-22.5, 22.5):
@@ -102,7 +99,7 @@ for cy in (-55.0, 55.0):
 lid = Part.makeBox(BOX_L, BOX_W, T, App.Vector(-BOX_L / 2, -BOX_W / 2, Z_LID_BOT))
 # E-Stop cutout (22.5 mm)
 lid = lid.cut(make_hole_z(-105.0, 0.0, Z_LID_BOT, 11.25, T + 2.0))
-# Ventilation cooling slots over Pi 4
+# Passive ventilation slots
 for vx in range(-30, 35, 12):
     lid = lid.cut(Part.makeBox(5.0, 42.0, T + 2.0, App.Vector(vx, -21.0, Z_LID_BOT - 1.0)))
 # Diff tower M3 holes
@@ -148,15 +145,6 @@ doc.addObject("Part::Feature", "BTS7960_Left").Shape = bts_l
 doc.addObject("Part::Feature", "BTS7960_Right").Shape = bts_r
 internal_boards.extend([("BTS7960_L", bts_l), ("BTS7960_R", bts_r)])
 
-pi_path = os.path.join(COMP_DIR, "Raspberry_Pi_4B.step")
-if os.path.exists(pi_path):
-    pi_shape = Part.read(pi_path)
-    pi_shape.rotate(App.Vector(0, 0, 0), App.Vector(1, 0, 0), 90.0)
-    bb = pi_shape.BoundBox
-    pi_shape.translate(App.Vector(2.5 - bb.Center.x, 0.0 - bb.Center.y, Z_BOT_TOP + 6.0 - bb.ZMin))
-    doc.addObject("Part::Feature", "Raspberry_Pi_4B").Shape = pi_shape
-    internal_boards.append(("Pi_4B", pi_shape))
-
 esp_path = os.path.join(COMP_DIR, "ESP32_DevKit_V1.step")
 if os.path.exists(esp_path):
     esp_shape = Part.read(esp_path)
@@ -169,16 +157,26 @@ estop = Part.makeCylinder(14.0, 24.0, App.Vector(-105.0, 0.0, Z_LID_TOP), App.Ve
 doc.addObject("Part::Feature", "EStop_Button").Shape = estop
 
 # ==============================================================================
-# STEP 2: USB Webcam Mast (-25 deg), Pan-Tilt 2x SG90, & 4x VL53L0X
+# STEP 2: Angled (-25 deg) Front Smartphone Cradle, Pan-Tilt 2x SG90, & 4x HC-SR04
 # ==============================================================================
-mast_post = Part.makeBox(16.0, 24.0, 42.0, App.Vector(114.0, -12.0, Z_LID_TOP))
-cam_body = Part.makeBox(26.0, 58.0, 22.0, App.Vector(-13.0, -29.0, -11.0))
-cam_lens = Part.makeCylinder(9.0, 10.0, App.Vector(13.0, 0.0, 0.0), App.Vector(1, 0, 0))
-cam_shape = cam_body.fuse(cam_lens)
-cam_shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 25.0)  # Pitch -25 deg downward
-cam_shape.translate(App.Vector(126.0, 0.0, Z_LID_TOP + 44.0))
-doc.addObject("Part::Feature", "Webcam_Mast").Shape = mast_post
-doc.addObject("Part::Feature", "USB_Webcam").Shape = cam_shape
+cradle_riser = Part.makeBox(22.0, 76.0, 34.0, App.Vector(104.0, -38.0, Z_LID_TOP))
+cradle_back = Part.makeBox(4.0, 166.0, 80.0, App.Vector(-2.0, -83.0, -40.0))
+cradle_lip_b = Part.makeBox(15.0, 166.0, 4.0, App.Vector(-2.0, -83.0, -40.0))
+cradle_lip_l = Part.makeBox(15.0, 4.0, 80.0, App.Vector(-2.0, 79.0, -40.0))
+cradle_lip_r = Part.makeBox(15.0, 4.0, 80.0, App.Vector(-2.0, -83.0, -40.0))
+cradle_tray = cradle_back.fuse(cradle_lip_b).fuse(cradle_lip_l).fuse(cradle_lip_r)
+cradle_tray.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 25.0)
+cradle_tray.translate(App.Vector(122.0, 0.0, Z_LID_TOP + 46.0))
+
+phone_body = Part.makeBox(9.0, 158.0, 74.0, App.Vector(2.0, -79.0, -36.0))
+phone_cam = Part.makeCylinder(5.5, 4.0, App.Vector(10.0, 0.0, 18.0), App.Vector(1, 0, 0))
+phone_shape = phone_body.fuse(phone_cam)
+phone_shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 25.0)
+phone_shape.translate(App.Vector(122.0, 0.0, Z_LID_TOP + 46.0))
+
+doc.addObject("Part::Feature", "Phone_Cradle_Riser").Shape = cradle_riser
+doc.addObject("Part::Feature", "Phone_Cradle_Tray").Shape = cradle_tray
+doc.addObject("Part::Feature", "Smartphone_EdgeAI").Shape = phone_shape
 
 # Front Nose Bracket + 2x SG90 Pan-Tilt (below webcam sightline)
 nose_plate = Part.makeBox(42.0, 46.0, 4.0, App.Vector(BOX_L / 2, -23.0, 118.0))
@@ -197,9 +195,12 @@ if os.path.exists(sg90_path):
     doc.addObject("Part::Feature", "Servo_Tilt_SG90").Shape = sg_tilt
     gimbal_shapes.extend([sg_pan, sg_tilt])
 
-for name, tx, ty in [("FL", 142.0, 72.0), ("FR", 142.0, -72.0), ("RL", -142.0, 72.0), ("RR", -142.0, -72.0)]:
-    tof = Part.makeBox(5.0, 24.0, 12.0, App.Vector(tx - 2.5, ty - 12.0, 114.0))
-    doc.addObject("Part::Feature", f"VL53L0X_{name}").Shape = tof
+for name, tx, ty, dir_x in [("FL", 142.0, 64.0, 1.0), ("FR", 142.0, -64.0, 1.0), ("RL", -142.0, 64.0, -1.0), ("RR", -142.0, -64.0, -1.0)]:
+    pcb = Part.makeBox(2.0, 45.0, 20.0, App.Vector(tx - 1.0, ty - 22.5, 110.0))
+    tx_l = Part.makeCylinder(8.0, 12.0, App.Vector(tx, ty + 13.0, 120.0), App.Vector(dir_x, 0, 0))
+    tx_r = Part.makeCylinder(8.0, 12.0, App.Vector(tx, ty - 13.0, 120.0), App.Vector(dir_x, 0, 0))
+    hcsr = pcb.fuse(tx_l).fuse(tx_r)
+    doc.addObject("Part::Feature", f"HCSR04_{name}").Shape = hcsr
 
 # ==============================================================================
 # STEP 3: Bolted Rocker-Bogie (608ZZ + M5 + JGA25 Mounts + Top Diff Bar)
@@ -285,14 +286,14 @@ for b_name, b_shape in internal_boards:
         assert ov < 1e-3, f"V1 FAIL: {b_name} overlaps box panel {p_idx} by {ov:.2f} mm^3"
 print("[VERIFY V1 PASS] 0.000 mm^3 internal board-to-box overlap.")
 
-# V2: Webcam 60 deg FOV sightline cone (-25 deg pitch) vs Front Wall & Gimbal
+# V2: Smartphone Camera 60 deg FOV sightline cone (-25 deg pitch) vs Front Wall & Gimbal
 fov_cone = Part.makeCone(2.0, 160.0, 300.0, App.Vector(0, 0, 0), App.Vector(1, 0, 0))
 fov_cone.rotate(App.Vector(0, 0, 0), App.Vector(0, 1, 0), 25.0)
-fov_cone.translate(App.Vector(142.0, 0.0, Z_LID_TOP + 44.0))
+fov_cone.translate(App.Vector(142.0, 0.0, Z_LID_TOP + 54.0))
 for g_idx, g_shape in enumerate(gimbal_shapes + [front_wall]):
     ov = fov_cone.common(g_shape).Volume
-    assert ov < 50.0, f"V2 FAIL: Webcam FOV obstructed by front part {g_idx} ({ov:.1f} mm^3)"
-print("[VERIFY V2 PASS] USB Webcam (-25 deg, 60 deg FOV) unobstructed above gimbal & front wall.")
+    assert ov < 50.0, f"V2 FAIL: Smartphone FOV obstructed by front part {g_idx} ({ov:.1f} mm^3)"
+print("[VERIFY V2 PASS] Smartphone (-25 deg, 60 deg FOV) unobstructed above gimbal & front wall.")
 
 # V3: Kinematic Articulation Sweep (+15 deg Left Rocker, -15 deg Right Rocker)
 box_shell = Part.makeBox(BOX_L, BOX_W, BOX_H, App.Vector(-BOX_L / 2, -BOX_W / 2, BOX_Z0))
@@ -319,7 +320,8 @@ stl_targets = [
     ("diff_bar.stl", diff_shape),
     ("diff_tower.stl", tower_shape),
     ("jga25_mount.stl", mount_sample),
-    ("webcam_mast.stl", mast_post),
+    ("phone_cradle_riser.stl", cradle_riser),
+    ("phone_cradle_tray.stl", cradle_tray),
     ("wheel_85mm.stl", wheel_sample),
 ]
 for fname, shp in stl_targets:

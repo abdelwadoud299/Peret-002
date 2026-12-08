@@ -102,9 +102,9 @@ sheet = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" vie
     <line x1="0" y1="176" x2="330" y2="176" stroke="#CBD5E1" stroke-width="1"/>
     <text x="12" y="198" font-family="Liberation Sans, Arial" font-size="13.5" fill="#111827">BELLY CLEARANCE: 105.0 MM</text>
     <line x1="0" y1="210" x2="330" y2="210" stroke="#CBD5E1" stroke-width="1"/>
-    <text x="12" y="232" font-family="Liberation Sans, Arial" font-size="13.5" fill="#111827">POWER: 12V 3S 18650 + DUAL 5V BUCKS</text>
+    <text x="12" y="232" font-family="Liberation Sans, Arial" font-size="13.5" fill="#111827">POWER: 12V 3S 18650 + 5V/3A BUCK</text>
     <line x1="0" y1="244" x2="330" y2="244" stroke="#CBD5E1" stroke-width="1"/>
-    <text x="12" y="266" font-family="Liberation Sans, Arial" font-size="13.5" fill="#111827">SENSORS: 4x VL53L0X, MPU6050, WEBCAM</text>
+    <text x="12" y="266" font-family="Liberation Sans, Arial" font-size="13.5" fill="#111827">SENSORS: 4x HC-SR04, MPU6050, PHONE CAM</text>
     <line x1="0" y1="278" x2="330" y2="278" stroke="#CBD5E1" stroke-width="1"/>
     <text x="12" y="298" font-family="Liberation Sans, Arial" font-size="13.5" fill="#111827">PAYLOAD: 2x SG90 PAN-TILT + E-STOP</text>
   </g>

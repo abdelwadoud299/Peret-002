@@ -192,7 +192,7 @@ class MockRover:
         draw.text((358, 148), "weed 0.89 (dx:+0.14)", fill=(245, 158, 11))
         draw.line([(320, 160), (320, 200)], fill=(56, 189, 248), width=2)
         draw.line([(300, 180), (340, 180)], fill=(56, 189, 248), width=2)
-        draw.text((14, 12), f"PERET-002 YOLOv8n 320px | FSM: {self.fsm}", fill=(217, 236, 207))
+        draw.text((14, 12), f"PERET-002 Edge AI Vision | FSM: {self.fsm}", fill=(217, 236, 207))
         buf = io.BytesIO()
         img.save(buf, format="JPEG", quality=78)
         try:

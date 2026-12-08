@@ -21,11 +21,34 @@ export default function App() {
   const cursorsRef = useRef({ after_int_id: 0, after_tel_id: 0, after_fault_id: 0 });
   const seqRef = useRef(1);
 
-  const [availability, setAvailability] = useState("offline");
+  const preset = new URLSearchParams(window.location.search).get("state");
+  const PRESETS = {
+    auto: {
+      avail: "online",
+      shadow: { fsm: "AUTO_PATROL", fault: 0, target_led: true },
+      motion: { v: 0.2, omega: 0.0, yaw: 4.2, pitch: 0.3, roll: 0.1 },
+      sensors: { fl: 890, fr: 920, rl: 1240, rr: 1180, batt_v: 12.14, cpu_temp: 44.2 },
+    },
+    manual: {
+      avail: "online",
+      shadow: { fsm: "MANUAL_TELEOP", fault: 0, target_led: false },
+      motion: { v: 0.18, omega: -0.25, yaw: 18.7, pitch: 0.4, roll: -0.2 },
+      sensors: { fl: 185, fr: 640, rl: 1120, rr: 980, batt_v: 12.08, cpu_temp: 45.0 },
+    },
+    estop: {
+      avail: "online",
+      shadow: { fsm: "ESTOP_FAULT", fault: 1, target_led: false },
+      motion: { v: 0.0, omega: 0.0, yaw: 18.7, pitch: 0.4, roll: -0.2 },
+      sensors: { fl: 175, fr: 640, rl: 1120, rr: 980, batt_v: 12.06, cpu_temp: 44.8 },
+    },
+  };
+  const init = PRESETS[preset];
+
+  const [availability, setAvailability] = useState(init?.avail ?? "offline");
   const [wsConnected, setWsConnected] = useState(false);
-  const [shadow, setShadow] = useState({ fsm: "IDLE", fault: 0, target_led: false });
-  const [motion, setMotion] = useState({ v: 0, omega: 0, yaw: 0, pitch: 0, roll: 0 });
-  const [sensors, setSensors] = useState({ fl: 0, fr: 0, rl: 0, rr: 0, batt_v: 0, cpu_temp: 0 });
+  const [shadow, setShadow] = useState(init?.shadow ?? { fsm: "IDLE", fault: 0, target_led: false });
+  const [motion, setMotion] = useState(init?.motion ?? { v: 0, omega: 0, yaw: 0, pitch: 0, roll: 0 });
+  const [sensors, setSensors] = useState(init?.sensors ?? { fl: 0, fr: 0, rl: 0, rr: 0, batt_v: 0, cpu_temp: 0 });
   const [interventions, setInterventions] = useState([]);
   const [faults, setFaults] = useState([]);
   const [videoError, setVideoError] = useState(false);

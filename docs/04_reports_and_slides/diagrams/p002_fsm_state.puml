@@ -1,45 +1,61 @@
 @startuml
-skinparam backgroundColor #F6FAF4
-skinparam roundcorner 12
+top to bottom direction
+skinparam backgroundColor #FFFFFF
+skinparam roundcorner 10
 skinparam shadowing false
 skinparam defaultFontName Liberation Sans
-skinparam defaultFontSize 13
+skinparam defaultFontSize 14
 skinparam ArrowColor #194209
 skinparam ArrowThickness 1.8
+skinparam nodesep 55
+skinparam ranksep 50
 
 skinparam state {
-  BackgroundColor #FFFFFF
+  BackgroundColor #F6FAF4
   BorderColor #194209
   FontColor #1E2E18
   FontStyle bold
   AttributeFontColor #4B5563
 }
 
-[*] --> IDLE : Boot / Safe Init
+[*] --> IDLE : Power On
 
-IDLE --> MANUAL_TELEOP : UI Mode = MANUAL
-IDLE --> AUTO_PATROL : UI Mode = AUTO
-MANUAL_TELEOP --> IDLE : UI Mode = IDLE
-AUTO_PATROL --> IDLE : UI Mode = IDLE
+state IDLE {
+  IDLE : Motors Stopped
+}
 
-AUTO_PATROL : Cruise 0.20 m/s\nHC-SR04 < 200mm -> 180 deg Turn
-MANUAL_TELEOP : Web D-Pad /cmd/teleop\n500 ms Silence -> v=0
+state MANUAL {
+  MANUAL : Web D-Pad Control
+  MANUAL : 500 ms Timeout -> Stop
+}
 
-AUTO_PATROL --> TARGET_INTERVENE : YOLOv8n >= 0.55\n(5s Cooldown Clear)
-MANUAL_TELEOP --> TARGET_INTERVENE : Assist >= 0.55\n(5s Cooldown Clear)
+state AUTO_PATROL {
+  AUTO_PATROL : Cruise 0.20 m/s
+  AUTO_PATROL : HC-SR04 < 200 mm -> Turn
+}
 
-TARGET_INTERVENE : Halt Motors + Aim Pan-Tilt\nPulse LED/Buzzer (1.5 s) + Log Detection
+state INTERVENE {
+  INTERVENE : Stop + Aim Gimbal
+  INTERVENE : Log Detection (1.5 s)
+}
 
-TARGET_INTERVENE --> AUTO_PATROL : Dwell Done (prev = AUTO)
-TARGET_INTERVENE --> MANUAL_TELEOP : Dwell Done (prev = MANUAL)
+state E_STOP #FEE2E2;line:B91C1C;text:B91C1C {
+  E_STOP : All Motors Disabled
+  E_STOP : HW Switch / Tilt >25° / Watchdog
+}
 
-state ESTOP_FAULT #FEE2E2;line:B91C1C;text:B91C1C
-ESTOP_FAULT : BTS7960 EN = 0 (Latched)\nHW Switch / QoS 2 E-Stop / Tilt >25° / 200ms WD
+IDLE -down-> MANUAL : Select Manual
+MANUAL -up-> IDLE : Select Idle
 
-IDLE --> ESTOP_FAULT : E-Stop / Watchdog
-MANUAL_TELEOP --> ESTOP_FAULT : Fault / E-Stop
-AUTO_PATROL --> ESTOP_FAULT : Fault / E-Stop
-TARGET_INTERVENE --> ESTOP_FAULT : Fault / E-Stop
+IDLE -down-> AUTO_PATROL : Select Auto
+AUTO_PATROL -up-> IDLE : Select Idle
 
-ESTOP_FAULT --> IDLE : RESET_FAULT (QoS 2)\n& HW Fault Cleared
+AUTO_PATROL -down-> INTERVENE : Weed Detected
+INTERVENE -up-> AUTO_PATROL : Done
+
+MANUAL -down-> E_STOP : Fault / E-Stop
+AUTO_PATROL -down-> E_STOP : Fault / E-Stop
+IDLE -down-> E_STOP : Fault / E-Stop
+
+E_STOP -up-> IDLE : Reset Fault
 @enduml

@@ -2,7 +2,7 @@
 """
 Builds clean, minimal-text, professor-ready Agenda-Chunk slide decks for PERET-002:
   - P002_Mechanical_Chunk.pptx (3 focused slides)
-  - P002_UI_Software_Chunk.pptx (5 focused slides)
+  - P002_UI_Software_Chunk.pptx (7 focused slides)
 Matches the team deck's 20.0" x 11.25" widescreen dimensions and Agri-Green palette.
 """
 
@@ -229,7 +229,7 @@ def build_mechanical_chunk():
 
 
 # ==============================================================================
-# UI, SOFTWARE & BOM CHUNK (5 Focused Slides)
+# UI, SOFTWARE & BOM CHUNK (7 Focused Slides)
 # ==============================================================================
 def build_ui_software_chunk():
     prs = Presentation()
@@ -239,7 +239,7 @@ def build_ui_software_chunk():
     # U1: System & Software Architecture
     s1 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s1)
-    add_header(s1, "System & Software Architecture", "UI & SOFTWARE  1 / 5")
+    add_header(s1, "System & Software Architecture", "UI & SOFTWARE  1 / 7")
     add_box(s1, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
     add_contained_picture(s1, DIAG_DIR / "p002_ros2_arch.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
     for idx, (t, sub, bg) in enumerate([
@@ -249,29 +249,28 @@ def build_ui_software_chunk():
         ("Layer 4: Web UI", "React live video & teleop", C_WHITE),
     ]):
         add_short_tag(s1, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
-    add_footer(s1, 1, 5, "UI & Software")
+    add_footer(s1, 1, 7, "UI & Software")
 
-    # U2: Safety State Machine (FSM)
+    # U2: Simplified Safety State Machine (FSM)
     s2 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s2)
-    add_header(s2, "Safety State Machine (FSM)", "UI & SOFTWARE  2 / 5")
-    add_box(s2, 0.65, 1.50, 12.60, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s2, DIAG_DIR / "p002_fsm_state.png", 0.65, 1.50, 12.60, 8.95, pad=0.14)
+    add_header(s2, "Safety State Machine (FSM)", "UI & SOFTWARE  2 / 7")
+    add_box(s2, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
+    add_contained_picture(s2, DIAG_DIR / "p002_fsm_state.png", 0.65, 1.50, 13.00, 8.95, pad=0.18)
     for idx, (val, desc) in enumerate([
         ("200 ms", "Command watchdog stop"),
         ("500 ms", "MQTT disconnect halt"),
         ("> 25°", "MPU6050 tilt cutoff"),
         ("< 200 mm", "HC-SR04 obstacle stop"),
     ]):
-        add_short_tag(s2, 13.55, 1.50 + idx * 2.30, 5.80, 2.05, val, desc, fill_color=C_MINT if idx % 2 == 0 else C_WHITE)
-    add_footer(s2, 2, 5, "UI & Software")
+        add_short_tag(s2, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, val, desc, fill_color=C_MINT if idx % 2 == 0 else C_WHITE)
+    add_footer(s2, 2, 7, "UI & Software")
 
     # U3: Power Distribution
     s3 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s3)
-    add_header(s3, "Power Distribution & Hardware Protection", "UI & SOFTWARE  3 / 5")
+    add_header(s3, "Power Distribution & Hardware Protection", "UI & SOFTWARE  3 / 7")
 
-    # Source block on left
     add_box(s3, 0.85, 2.50, 4.40, 6.40, fill_color=C_FOREST, border_color=None)
     stb = s3.shapes.add_textbox(Inches(1.10), Inches(3.80), Inches(3.90), Inches(3.80))
     stf = stb.text_frame
@@ -290,7 +289,6 @@ def build_ui_software_chunk():
     sp1.font.size = Pt(20)
     sp1.font.color.rgb = C_MINT
 
-    # 3 Clean Power Rails on Right
     rails = [
         ("11.1V Direct Drive Rail", "2× BTS7960 43A H-Bridge  →  6× JGA25-370 Motors", C_MINT),
         ("5V / 3A Regulated Buck", "ESP32 WROOM-32  +  4× HC-SR04  +  2× SG90 Servos", C_WHITE),
@@ -303,32 +301,62 @@ def build_ui_software_chunk():
         arr.fill.fore_color.rgb = C_FOREST
         arr.line.fill.background()
         add_short_tag(s3, 6.80, ry, 12.35, 1.85, r_title, r_sub, fill_color=r_bg)
-    add_footer(s3, 3, 5, "UI & Software")
+    add_footer(s3, 3, 7, "UI & Software")
 
-    # U4: Live Operator Web Dashboard
+    # U4: Web UI Screen 1 — Autonomous Patrol & Weed Detection
     s4 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s4)
-    add_header(s4, "Live Operator Web Dashboard", "UI & SOFTWARE  4 / 5")
+    add_header(s4, "Web UI: Autonomous Patrol & Weed Detection", "UI & SOFTWARE  4 / 7")
     add_box(s4, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s4, CAD_VIEWS / "p002_react_hud_live.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
+    add_contained_picture(s4, CAD_VIEWS / "p002_ui_auto_patrol.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
     for idx, (t, sub, bg) in enumerate([
-        ("Live Vision Feed", "MJPEG stream + weed bounding box", C_MINT),
-        ("Mode & Teleop", "Idle / Manual / Auto + E-Stop", C_WHITE),
-        ("4× HC-SR04 Bars", "Real-time ultrasonic distances", C_MINT),
-        ("Detection Log", "Timestamped weed events via MQTT", C_WHITE),
+        ("AUTO_PATROL Active", "0.20 m/s autonomous sweep", C_MINT),
+        ("Live Weed Detection", "Bounding box + Target LED ON", C_WHITE),
+        ("Clear Path (HC-SR04)", "FL 890 mm / FR 920 mm", C_MINT),
+        ("Intervention Log", "Timestamped weed records", C_WHITE),
     ]):
         add_short_tag(s4, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
-    add_footer(s4, 4, 5, "UI & Software")
+    add_footer(s4, 4, 7, "UI & Software")
 
-    # U5: Prototype BOM & Verification
+    # U5: Web UI Screen 2 — Manual Teleoperation & Obstacle View
     s5 = prs.slides.add_slide(prs.slide_layouts[6])
     set_bg(s5)
-    add_header(s5, "Prototype BOM & System Verification", "UI & SOFTWARE  5 / 5")
-    add_box(s5, 0.65, 1.50, 12.40, 8.95, fill_color=C_WHITE, border_color=C_LINE)
-    add_contained_picture(s5, DIAG_DIR / "p002_bom_chart.png", 0.65, 1.50, 12.40, 8.95, pad=0.16)
+    add_header(s5, "Web UI: Manual Teleoperation & Obstacle View", "UI & SOFTWARE  5 / 7")
+    add_box(s5, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
+    add_contained_picture(s5, CAD_VIEWS / "p002_ui_manual_teleop.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
+    for idx, (t, sub, bg) in enumerate([
+        ("MANUAL_TELEOP Mode", "Web D-Pad FWD / LEFT / RIGHT", C_MINT),
+        ("Live Motion Telemetry", "v: 0.18 m/s  •  yaw: 18.7°", C_WHITE),
+        ("Obstacle Warning", "FL: 185 mm amber bar alert", C_MINT),
+        ("500 ms Dead-Man Stop", "Halts on button release", C_WHITE),
+    ]):
+        add_short_tag(s5, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
+    add_footer(s5, 5, 7, "UI & Software")
 
-    add_box(s5, 13.35, 1.50, 6.00, 2.55, fill_color=C_FOREST, border_color=None)
-    btb = s5.shapes.add_textbox(Inches(13.60), Inches(1.78), Inches(5.50), Inches(2.00))
+    # U6: Web UI Screen 3 — Emergency Stop & Fault Recovery
+    s6 = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(s6)
+    add_header(s6, "Web UI: Emergency Stop & Fault Recovery", "UI & SOFTWARE  6 / 7")
+    add_box(s6, 0.65, 1.50, 13.00, 8.95, fill_color=C_WHITE, border_color=C_LINE)
+    add_contained_picture(s6, CAD_VIEWS / "p002_ui_estop_fault.png", 0.65, 1.50, 13.00, 8.95, pad=0.14)
+    for idx, (t, sub, bg) in enumerate([
+        ("ESTOP_FAULT Latched", "Red status alert + 0.00 m/s", C_MINT),
+        ("Instant Cutoff", "Software E-Stop + HW switch", C_WHITE),
+        ("Fault Audit Trail", "Logged in bottom status bar", C_MINT),
+        ("Safe Reset", "Requires explicit Reset Fault", C_WHITE),
+    ]):
+        add_short_tag(s6, 13.95, 1.50 + idx * 2.30, 5.40, 2.05, t, sub, fill_color=bg)
+    add_footer(s6, 6, 7, "UI & Software")
+
+    # U7: Prototype BOM & Verification
+    s7 = prs.slides.add_slide(prs.slide_layouts[6])
+    set_bg(s7)
+    add_header(s7, "Prototype BOM & System Verification", "UI & SOFTWARE  7 / 7")
+    add_box(s7, 0.65, 1.50, 12.40, 8.95, fill_color=C_WHITE, border_color=C_LINE)
+    add_contained_picture(s7, DIAG_DIR / "p002_bom_chart.png", 0.65, 1.50, 12.40, 8.95, pad=0.16)
+
+    add_box(s7, 13.35, 1.50, 6.00, 2.55, fill_color=C_FOREST, border_color=None)
+    btb = s7.shapes.add_textbox(Inches(13.60), Inches(1.78), Inches(5.50), Inches(2.00))
     btf = btb.text_frame
     btf.word_wrap = True
     bp0 = btf.paragraphs[0]
@@ -349,10 +377,10 @@ def build_ui_software_chunk():
     for idx, (t, sub, bg) in enumerate([
         ("CAD V1–V4 Passed", "0 mm³ overlap + 60° FOV clear", C_MINT),
         ("Terrain Sim Passed", "94% pitch reduction (50 mm step)", C_WHITE),
-        ("Web UI & MQTT", "Live dashboard + E-Stop tested", C_MINT),
+        ("Web UI & MQTT", "3 live modes + E-Stop tested", C_MINT),
     ]):
-        add_short_tag(s5, 13.35, 4.35 + idx * 2.08, 6.00, 1.88, t, sub, fill_color=bg)
-    add_footer(s5, 5, 5, "UI & Software")
+        add_short_tag(s7, 13.35, 4.35 + idx * 2.08, 6.00, 1.88, t, sub, fill_color=bg)
+    add_footer(s7, 7, 7, "UI & Software")
 
     prs.save(str(OUT_UI))
     print(f"Saved {OUT_UI} ({OUT_UI.stat().st_size:,} bytes)")

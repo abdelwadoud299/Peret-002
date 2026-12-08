@@ -122,8 +122,8 @@ side_walls = {}
 for side, sy in [("L", 1.0), ("R", -1.0)]:
     wy = (BOX_W / 2 - T) if sy > 0 else (-BOX_W / 2)
     sw = Part.makeBox(BOX_L - 2 * T, T, wall_h, App.Vector(-(BOX_L / 2 - T), wy, Z_BOT_TOP))
-    # 608ZZ main pivot bore (r=11mm -> pocket / M5 pass-through r=2.6mm)
-    sw = sw.cut(Part.makeCylinder(2.6, T + 2.0, App.Vector(ROCKER_PIVOT_XZ[0], wy - 1.0, ROCKER_PIVOT_XZ[1]), App.Vector(0, 1, 0)))
+    # M8 pass-through bore (r=4.2mm) for 608ZZ main pivot
+    sw = sw.cut(Part.makeCylinder(4.2, T + 2.0, App.Vector(ROCKER_PIVOT_XZ[0], wy - 1.0, ROCKER_PIVOT_XZ[1]), App.Vector(0, 1, 0)))
     # Motor cable exit slot
     sw = sw.cut(Part.makeBox(20.0, T + 2.0, 10.0, App.Vector(-10.0, wy - 1.0, Z_BOT_TOP + 8.0)))
     side_walls[side] = sw
@@ -215,10 +215,10 @@ for side, sy in [("L", 1.0), ("R", -1.0)]:
     p_wm = App.Vector(AXLE_X[1], y_arm, WHEEL_R)
     p_wr = App.Vector(AXLE_X[2], y_arm, WHEEL_R)
 
-    # Wider Image-1 style arms with 608ZZ bearing bores (r=11.0 mm) at main & bogie pivots
+    # Wider Image-1 style arms with 608ZZ bearing bores (r=11.0 mm) & M3 diff clevis (r=1.65 mm)
     r_front = make_link_bar(p_wf, p_rocker, 24.0, ARM_T, bore_r=2.6)
     r_rear = make_link_bar(p_rocker, p_bogie, 26.0, ARM_T, bore_r=11.0)
-    r_up = make_link_bar(p_rocker, App.Vector(ROCKER_PIVOT_XZ[0], y_arm, 196.0), 18.0, ARM_T, bore_r=2.6)
+    r_up = make_link_bar(p_rocker, App.Vector(ROCKER_PIVOT_XZ[0], y_arm, 196.0), 18.0, ARM_T, bore_r=1.65)
     r_shape = r_front.fuse(r_rear).fuse(r_up)
 
     b_front = make_link_bar(p_wm, p_bogie, 22.0, ARM_T, bore_r=2.6)
@@ -232,13 +232,13 @@ for side, sy in [("L", 1.0), ("R", -1.0)]:
     if rocker_sample is None:
         rocker_sample, bogie_sample = r_shape, b_shape
 
-    # Pivot Spacer & M5 Bolt/Nut
+    # Pivot Spacer & M8 Bolt (direct 8mm fit into 608ZZ)
     sp_y = (BOX_W / 2) if sy > 0 else -(ARM_Y - ARM_T / 2)
     sp_len = abs(ARM_Y - ARM_T / 2 - BOX_W / 2)
     spacer = Part.makeCylinder(10.0, sp_len, App.Vector(ROCKER_PIVOT_XZ[0], sp_y, ROCKER_PIVOT_XZ[1]), App.Vector(0, 1, 0))
-    bolt = Part.makeCylinder(2.5, sp_len + ARM_T + 14.0, App.Vector(ROCKER_PIVOT_XZ[0], sp_y - 4.0, ROCKER_PIVOT_XZ[1]), App.Vector(0, 1, 0))
+    bolt = Part.makeCylinder(4.0, sp_len + ARM_T + 14.0, App.Vector(ROCKER_PIVOT_XZ[0], sp_y - 4.0, ROCKER_PIVOT_XZ[1]), App.Vector(0, 1, 0))
     doc.addObject("Part::Feature", f"Pivot_Spacer_{side}").Shape = spacer
-    doc.addObject("Part::Feature", f"Pivot_Bolt_M5_{side}").Shape = bolt
+    doc.addObject("Part::Feature", f"Pivot_Bolt_M8_{side}").Shape = bolt
 
     # Tie-rod linking Diff_Bar down to Rocker upper clevis
     rod = Part.makeCylinder(3.0, 20.0, App.Vector(ROCKER_PIVOT_XZ[0], sy * ARM_Y, 192.0), App.Vector(0, 0, 1))

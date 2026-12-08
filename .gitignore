@@ -34,6 +34,7 @@ dist/
 # CAD Backups
 *.FCBak
 *.FCStd1
+*.FCStd2
 
 # SQLite / Runtime Logs
 *.db

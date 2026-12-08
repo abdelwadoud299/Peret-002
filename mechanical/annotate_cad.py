@@ -1,4 +1,4 @@
-"""Generate a labeled component callout diagram from p002_iso.png."""
+"""Generate a clean Agri-Green presentation-styled labeled diagram from the enclosed-box p002_iso.png."""
 
 import os
 import matplotlib
@@ -14,25 +14,29 @@ OUT_PNG = os.path.join(VIEWS_DIR, "p002_labeled_architecture.png")
 img = mpimg.imread(IN_PNG)
 h, w = img.shape[:2]
 
-fig, ax = plt.subplots(figsize=(12.8, 7.0), dpi=150)
-fig.patch.set_facecolor("#212121")
-ax.set_facecolor("#212121")
+fig, ax = plt.subplots(figsize=(12.8, 7.0), dpi=160)
+fig.patch.set_facecolor("#F6FAF4")
+ax.set_facecolor("#F6FAF4")
 ax.imshow(img)
 ax.axis("off")
 
+FOREST = "#194209"
+DARK_GREEN = "#1E2E18"
+ACCENT = "#4E8A35"
+RED = "#B91C1C"
+
 labels = [
-    ("Hardware E-Stop", (425, 196), (165, 75), "#ef4444"),
-    ("ESP32 WROOM-32\n(Real-Time MCU)", (482, 192), (345, 48), "#94a3b8"),
-    ("Raspberry Pi 4B\n(ROS 2 + YOLOv8n + MQTT)", (478, 245), (145, 190), "#22c55e"),
-    ("Bogie Link (L/R)", (345, 298), (110, 315), "#14b8a6"),
-    ("Rocker Arm + Pivot", (445, 335), (125, 435), "#14b8a6"),
-    ("6x Ø85mm Wheels", (490, 428), (330, 505), "#cbd5e1"),
-    ("Differential Bar\n(Pitch Equalizer)", (575, 215), (565, 48), "#f59e0b"),
-    ("Diff Center Tower\n(Bolted to Deck)", (543, 255), (755, 62), "#cbd5e1"),
-    ("2x BTS7960\nMotor Drivers", (605, 245), (835, 138), "#3b82f6"),
-    ("Pan-Tilt Gimbal\n(2x SG90 + LED/Buzzer)", (588, 290), (845, 232), "#60a5fa"),
-    ("4x VL53L0X ToF\n(Corner Brackets)", (538, 362), (835, 365), "#c084fc"),
-    ("6x JGA25-370\nEncoder Gearmotors", (665, 345), (830, 475), "#e2e8f0"),
+    ("Hardware E-Stop", (435, 190), (155, 85), RED),
+    ("3 mm Enclosed Box\n(MDF + Smoked Acrylic Lid)", (410, 255), (140, 195), "#9BC487"),
+    ("Bogie Link (L/R)", (355, 305), (115, 315), "#9BC487"),
+    ("Rocker Arm + 608ZZ Pivot", (452, 330), (135, 435), "#9BC487"),
+    ("6x Ø85mm Wheels", (492, 435), (330, 505), "#B7DCA3"),
+    ("Diff Center Tower\n(Bolted to Lid)", (538, 250), (505, 50), "#9BC487"),
+    ("Differential Bar\n(Pitch Equalizer)", (580, 200), (735, 58), "#F59E0B"),
+    ("USB Webcam\n(-25° Front Mast)", (595, 250), (860, 155), "#9BC487"),
+    ("Pan-Tilt Gimbal\n(2x SG90 + LED/Buzzer)", (595, 325), (865, 265), "#60A5FA"),
+    ("4x VL53L0X ToF\n(Corner Brackets)", (545, 375), (860, 375), "#C084FC"),
+    ("6x JGA25-370\nEncoder Gearmotors", (670, 355), (840, 475), "#B7DCA3"),
 ]
 
 for text, xy, xytext, color in labels:
@@ -40,34 +44,35 @@ for text, xy, xytext, color in labels:
         text,
         xy=xy,
         xytext=xytext,
-        color="#f8fafc",
+        color="#1E2E18",
         fontsize=8.5,
         fontweight="bold",
         ha="center",
         va="center",
-        bbox=dict(boxstyle="round,pad=0.35", facecolor="#0f172a", edgecolor=color, linewidth=1.4, alpha=0.92),
-        arrowprops=dict(arrowstyle="->", color=color, lw=1.4, shrinkA=4, shrinkB=4),
+        bbox=dict(boxstyle="round,pad=0.35", facecolor="#FFFFFF", edgecolor=color, linewidth=1.6, alpha=0.96),
+        arrowprops=dict(arrowstyle="->", color=color, lw=1.6, shrinkA=4, shrinkB=4),
     )
 
 ax.set_title(
-    "PERET-002 (P002) — 6WD Rocker-Bogie Component Layout (FreeCAD 26.3)",
-    color="#f8fafc",
+    "PERET-002 (P002) — Enclosed 6WD Rocker-Bogie Component Layout",
+    color=FOREST,
     fontsize=13,
     fontweight="bold",
     pad=10,
 )
 
-# Note about under-deck battery tray
 ax.text(
     w * 0.5,
-    h - 12,
-    "Under-Deck: 3S 18650 Battery Pack in Bolted Tray + Dual 5V Buck Converters + Main Fuse",
-    color="#94a3b8",
+    h - 10,
+    "Inside Box: Raspberry Pi 4B + ESP32 WROOM-32 + 2x BTS7960 + 3S 18650 Pack + Dual 5V Bucks + Wire Channels",
+    color="#1E2E18",
     fontsize=8.5,
+    fontweight="bold",
     ha="center",
     va="bottom",
+    bbox=dict(boxstyle="round,pad=0.3", facecolor="#D9ECCF", edgecolor="#9BC487", linewidth=1.0),
 )
 
 plt.tight_layout()
-plt.savefig(OUT_PNG, facecolor="#212121", bbox_inches="tight")
+plt.savefig(OUT_PNG, facecolor="#F6FAF4", bbox_inches="tight")
 print(f"Saved {OUT_PNG}")
